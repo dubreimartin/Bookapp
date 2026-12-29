@@ -48,3 +48,12 @@
 .reading-group summary span{color:var(--muted);font-size:10px;font-weight:500;text-transform:none}
 .reading-group .book-list{border:0;border-top:1px solid var(--line);border-radius:0}
 @media(max-width:520px){.topbar{padding:0 12px}.privacy{display:none}.update-button{padding:7px 9px}.cover-edit-row{align-items:flex-start}}
+
+
+/* Recherche de couvertures dans des catalogues externes. */
+.cover-search-toggle{align-self:flex-start;font-size:11px;padding:9px 12px}
+.cover-search-panel{display:flex;flex-direction:column;gap:9px;padding:12px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:8px}
+.cover-search-panel p{margin:0;font-size:11px;color:var(--muted);line-height:1.4}
+.cover-search-panel>div{display:flex;flex-wrap:wrap;gap:7px}
+.cover-search-panel a{font-size:11px;font-weight:600;color:var(--blue);text-decoration:none;background:#f5f6fa;border:1px solid #e1e4ed;border-radius:6px;padding:8px 10px}
+.cover-search-panel a:active{background:#e8eaff}
