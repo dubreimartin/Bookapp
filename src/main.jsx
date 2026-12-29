@@ -110,7 +110,7 @@ function BookCover({ book }) {
           if (id) candidates.push('https://covers.openlibrary.org/b/id/' + id + '-L.jpg');
         }
       } catch (error) { /* source indisponible */ }
-      if (!cancelled) setFallbacks([...new Set(candidates.filter(Boolean))]);
+      if (!cancelled) {\n        const unique = [...new Set(candidates.filter(Boolean))];\n        setFallbacks(failed ? unique.slice(1) : unique);\n        if (failed && unique.length) setSrc(unique[0]);\n      }
     }
     findAlternatives();
     return () => { cancelled = true; };
