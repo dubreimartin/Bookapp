@@ -805,7 +805,7 @@ function App() {
   async function lookupBookPages() {
     if (!form.title?.trim()) return;
     setPageLookupLoading(true);
-    const clean = value => (value || '').toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+    const clean = value => (value || '').toLocaleLowerCase('fr').normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^a-z0-9]/g, '');
     const title = clean(form.title);
     const queries = [];
     if (form.isbn) queries.push('isbn:' + form.isbn);
@@ -830,11 +830,19 @@ function App() {
           return;
         }
       }
-      const params = form.isbn ? 'isbn=' + encodeURIComponent(form.isbn) : 'title=' + encodeURIComponent(form.title) + (form.author ? '&author=' + encodeURIComponent(form.author) : '');
-      const response = await fetch('https://openlibrary.org/search.json?' + params + '&fields=title,number_of_pages_median&limit=10');
-      if (response.ok) {
+      const openLibraryQueries = form.isbn
+        ? ['isbn=' + encodeURIComponent(form.isbn)]
+        : ['title=' + encodeURIComponent(form.title) + (form.author ? '&author=' + encodeURIComponent(form.author) : '')];
+      if (form.series && form.volume) openLibraryQueries.push('title=' + encodeURIComponent(form.series + ' tome ' + form.volume) + (form.author ? '&author=' + encodeURIComponent(form.author) : ''));
+      for (const params of openLibraryQueries) {
+        const response = await fetch('https://openlibrary.org/search.json?' + params + '&fields=title,number_of_pages_median&limit=10');
+        if (!response.ok) continue;
         const data = await response.json();
-        const match = (data.docs || []).find(doc => Number(doc.number_of_pages_median) > 0 && clean(doc.title).includes(title));
+        const match = (data.docs || []).find(doc => {
+          const found = clean(doc.title);
+          return Number(doc.number_of_pages_median) > 0 &&
+            (found.includes(title) || title.includes(found) || (form.series && found.includes(clean(form.series))));
+        });
         if (match) {
           setForm(current => ({ ...current, pages: String(match.number_of_pages_median) }));
           setNotice('Pagination indicative trouvée dans Open Library : ' + match.number_of_pages_median + ' pages.');
@@ -960,7 +968,7 @@ function App() {
       {loading ? <div className="empty-state">Ouverture de BookApp…</div> : tab==='bibliotheque' ? <>
         <section className="stats-strip"><div><strong>{books.length}</strong><span>livres</span></div><div><strong>{pagesRead.toLocaleString('fr-FR')}</strong><span>pages lues</span></div><div><strong>{average}{average!=='—'?' / 5':''}</strong><span>note moyenne</span></div></section>
         <div className="toolbar"><div className="searchbox"><span>⌕</span><input aria-label="Rechercher" placeholder="Titre, auteur…" value={search} onChange={e=>setSearch(e.target.value)}/></div><select aria-label="Filtrer les livres" value={filter} onChange={e=>setFilter(e.target.value)}><option value="tous">Tous</option><option value="lu">Lus</option><option value="en_cours">En cours</option><option value="abandonne">Abandonnés</option><option value="a_lire">À lire</option></select><select aria-label="Trier les livres" value={sortMode} onChange={e=>setSortMode(e.target.value)}><option value="incomplete">Incomplètes d'abord</option><option value="complete">Complètes d'abord</option><option value="title">Titre A–Z</option><option value="author">Auteur A–Z</option><option value="month">Mois de lecture</option></select></div>
-        {filtered.length ? (sortMode === 'month' ? <div className="reading-groups">{readingGroups.map(group=><details className="reading-group" key={group.key} open><summary>{group.label}<span>{group.items.length} livre{group.items.length>1?'s':''}</span></summary><div className="book-list">{group.items.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div></details>)}</div> : <div className="book-list">{filtered.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div>) : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
+        {filtered.length ? (sortMode === 'month' ? <div className="reading-groups">{readingGroups.map(group=><details className="reading-group" key={group.key}><summary>{group.label}<span>{group.items.length} livre{group.items.length>1?'s':''}</span></summary><div className="book-list">{group.items.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div></details>)}</div> : <div className="book-list">{filtered.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div>) : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
       </> : tab==='statistiques' ? <section className="dashboard"><div className="metric-grid"><div className="metric-card"><span>Livres terminés</span><strong>{finished.length}</strong><small>depuis le début</small></div><div className="metric-card"><span>Pages lues</span><strong>{pagesRead.toLocaleString('fr-FR')}</strong><small>au total</small></div><div className="metric-card"><span>En cours</span><strong>{books.filter(b=>b.status==='en_cours').length}</strong><small>livres ouverts</small></div><div className="metric-card"><span>Note moyenne</span><strong>{average}{average!=='—'?' / 5':''}</strong><small>sur tes livres notés</small></div></div><div className="panel"><div className="panel-heading"><h2>Lectures terminées</h2><span>{new Date().getFullYear()}</span></div>{Array.from({length:12},(_,i)=>{const count=finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===i).length;const max=Math.max(1,...Array.from({length:12},(_,j)=>finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===j).length));return <div className="bar-row" key={i}><span>{new Intl.DateTimeFormat('fr-FR',{month:'short'}).format(new Date(2026,i,1))}</span><div className="bar-track"><div className="bar-fill" style={{width:(count?Math.max(4,count/max*100):0)+'%'}}/></div><b>{count}</b></div>})}{!finished.some(b=>b.finished_on) && <p className="muted tiny">Ajoute des dates de fin pour voir tes lectures par mois.</p>}</div></section> : <section className="panel profile-panel"><div className="profile-avatar">B/A</div><h2>BookApp</h2><p className="muted">Tes données restent dans le stockage de ce navigateur, sur cet appareil.</p><div className="profile-line"><span>Livres enregistrés</span><strong>{books.length}</strong></div><div className="profile-line"><span>Mode de stockage</span><strong>Local · hors ligne</strong></div><div className="profile-line"><span>Sauvegarde</span><strong>Fichier JSON</strong></div><button className="primary full" onClick={exportBackup}>Exporter ma sauvegarde</button><label className="secondary full import-label">Importer une sauvegarde<input type="file" accept="application/json,.json" onChange={importBackup}/></label><p className="tiny muted">Pense à exporter régulièrement tes données BookApp. Une sauvegarde peut être réimportée sur un autre appareil.</p></section>}
     </main>
     <nav className="bottom-nav" aria-label="Navigation principale"><button className={tab==='bibliotheque'?'active':''} onClick={()=>setTab('bibliotheque')}><span>▤</span><small>Bibliothèque</small></button><button className={tab==='statistiques'?'active':''} onClick={()=>setTab('statistiques')}><span>▥</span><small>Statistiques</small></button><button className={tab==='profil'?'active':''} onClick={()=>setTab('profil')}><span>○</span><small>Mon espace</small></button></nav>
