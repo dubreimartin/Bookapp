@@ -120,11 +120,13 @@ function BookCover({ book }) {
     if (fallbacks.length) {
       setSrc(fallbacks[0]);
       setFallbacks(list => list.slice(1));
+      setFailed(false);
     } else {
       setSrc('');
       setFailed(true);
     }
   }
+
   return <div className="cover">{src
     ? <img src={src} alt={'Couverture de ' + (book.title || 'livre')} onError={handleError}/>
     : <div className="cover-placeholder" aria-label={'Couverture à choisir pour ' + (book.title || 'livre')}><span>{(book.title || 'B').slice(0,1).toUpperCase()}</span><small>{book.title || 'BOOK'}</small></div>}
