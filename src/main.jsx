@@ -113,7 +113,7 @@ const metadata2025 = {
   },
   "Romancing Mister Bridgerton": {
     "pages": 447,
-    "isbn": "9780063141247"
+    "isbn": "9780062353689"
   },
   "La Boîte à magie": {
     "pages": 652,
@@ -137,6 +137,43 @@ const metadata2025 = {
   "Pink Diary — Tome 1": {
     "pages": 190,
     "isbn": "9782756000688"
+  },
+  "The Girl with the Make-Believe Husband": {
+    "isbn": "9780062388179"
+  },
+  "The Other Miss Bridgerton": {
+    "isbn": "9780062388209"
+  },
+  "The Duke and I": {
+    "isbn": "9780062353597"
+  },
+  "An Offer from a Gentleman": {
+    "isbn": "9780062353658"
+  },
+  "It's in His Kiss": {
+    "isbn": "9780062353795"
+  },
+  "On the Way to the Wedding": {
+    "isbn": "9780062353818"
+  },
+  "Cyanure": {
+    "pages": 160,
+    "isbn": "9782330008130"
+  },
+  "Le Festin nu": {
+    "pages": 266,
+    "isbn": "9782070702084"
+  },
+  "Queen Charlotte": {
+    "isbn": "9782290388334"
+  },
+  "Pink Diary — Tome 2": {
+    "pages": 190,
+    "isbn": "9782756002385"
+  },
+  "Pink Diary — Tome 3": {
+    "pages": 190,
+    "isbn": "9782756003337"
   }
 };
 const metadata2026 = {
@@ -155,17 +192,11 @@ const metadata2026 = {
   "The Cruel Prince": {
     "isbn": "9781471407277"
   },
-  "The Wicked King": {
-    "isbn": "9781471407352"
-  },
   "The Queen of Nothing": {
     "isbn": "9781471407581"
   },
   "A Court of Thorns and Roses": {
     "isbn": "9781635575569"
-  },
-  "A Court of Mist and Fury": {
-    "isbn": "9781635575576"
   },
   "A Court of Frost and Starlight": {
     "isbn": "9781635575613"
