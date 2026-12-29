@@ -791,7 +791,7 @@ function App() {
   }
 
   useEffect(() => {
-    if (!('serviceWorker' in navigator)) return;
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
     let reloading = false;
     const onControllerChange = () => {
       if (reloading) return;
