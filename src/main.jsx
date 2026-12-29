@@ -261,6 +261,36 @@ const metadata2026 = {
   },
   "Libration": {
     "isbn": "9791036001260"
+  },
+  "Moi en double": {
+    "isbn": "9782413002000"
+  },
+  "Fourth Wing": {
+    "isbn": "9782755681444"
+  },
+  "Onyx Storm": {
+    "isbn": "9791042905231"
+  },
+  "The Wicked King": {
+    "isbn": "9780316310321"
+  },
+  "A Court of Mist and Fury": {
+    "isbn": "9781635575583"
+  },
+  "A Court of Wings and Ruin": {
+    "isbn": "9781635575606"
+  },
+  "Beasts of the Briar — Tome 1": {
+    "isbn": "9782385791193"
+  },
+  "Beasts of the Briar — Tome 2": {
+    "isbn": "9782385791438"
+  },
+  "Beasts of the Briar — Tome 3": {
+    "isbn": "9782385791667"
+  },
+  "Beasts of the Briar — Tome 4": {
+    "isbn": "9782385792176"
   }
 };
 
