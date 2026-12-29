@@ -102,18 +102,20 @@ const metadata2025 = {
     "isbn": "9782501180351"
   },
   "The Viscount Who Loved Me": {
-    "pages": 384,
-    "isbn": "9780749936587"
+    "pages": 480,
+    "isbn": "9780063139503"
   },
   "To Sir Phillip, With Love": {
+    "pages": 432,
     "isbn": "9780063140639"
   },
   "When He Was Wicked": {
+    "pages": 448,
     "isbn": "9780063140646"
   },
   "Romancing Mister Bridgerton": {
-    "pages": 447,
-    "isbn": "9780062353689"
+    "pages": 496,
+    "isbn": "9780063372122"
   },
   "La Boîte à magie": {
     "pages": 652,
@@ -139,9 +141,11 @@ const metadata2025 = {
     "isbn": "9782756000688"
   },
   "The Girl with the Make-Believe Husband": {
+    "pages": 400,
     "isbn": "9780062388179"
   },
   "The Other Miss Bridgerton": {
+    "pages": 384,
     "isbn": "9780062388209"
   },
   "The Duke and I": {
@@ -151,9 +155,11 @@ const metadata2025 = {
     "isbn": "9780062353658"
   },
   "It's in His Kiss": {
-    "isbn": "9780062353795"
+    "pages": 448,
+    "isbn": "9780063141292"
   },
   "On the Way to the Wedding": {
+    "pages": 384,
     "isbn": "9780062353818"
   },
   "Cyanure": {
@@ -165,6 +171,7 @@ const metadata2025 = {
     "isbn": "9782070702084"
   },
   "Queen Charlotte": {
+    "pages": 377,
     "isbn": "9782290388334"
   },
   "Pink Diary — Tome 2": {
