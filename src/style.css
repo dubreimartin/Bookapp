@@ -4,3 +4,5 @@
 @media(min-width:700px){.main-content{padding-top:52px}.modal-backdrop{align-items:center;padding:20px}.book-modal{border-radius:18px;max-height:90vh;padding:25px}.app-shell{padding-bottom:30px}.bottom-nav{position:sticky;bottom:0;max-width:480px;margin:20px auto 0;border:1px solid var(--line);border-radius:14px;height:68px;padding:6px 15px}.welcome h1{font-size:38px}}
 
 .import-label{display:block;text-align:center;cursor:pointer;margin-top:8px}.import-label input{display:block;width:100%;margin-top:8px;font-size:11px}.profile-panel .tiny{line-height:1.5;margin-top:14px}
+
+.series-meta{font-size:11px!important;color:var(--blue);margin:3px 0 5px!important;line-height:1.35;letter-spacing:.01em}
