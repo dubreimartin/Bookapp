@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.1.0';
 const DB_NAME = 'lectures-carnet';
 const STORE = 'books';
 
@@ -711,6 +711,7 @@ function App() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [pageLookupLoading, setPageLookupLoading] = useState(false);
+  const [showCoverSources, setShowCoverSources] = useState(false);
 
   function emptyBook(){ return { id:crypto.randomUUID(), title:'', author:'', series:'', volume:'', isbn:'', pages:'', genre:'', status:'a_lire', rating:'', started_on:'', finished_on:'', cover_url:'', notes:'' }; }
   async function refresh() {
@@ -935,8 +936,8 @@ function App() {
   const rated = finished.filter(b => b.rating);
   const average = rated.length ? (rated.reduce((sum,b) => sum + Number(b.rating || 0),0) / rated.length).toFixed(1) : '—';
 
-  function openAdd(){ setEditing(null); setForm(emptyBook()); setShowForm(true); }
-  function openEdit(book){ setEditing(book); setForm({...book, pages:book.pages ?? '', rating:book.rating ?? ''}); setShowForm(true); }
+  function openAdd(){ setEditing(null); setForm(emptyBook()); setShowCoverSources(false); setShowForm(true); }
+  function openEdit(book){ setEditing(book); setForm({...book, pages:book.pages ?? '', rating:book.rating ?? ''}); setShowCoverSources(false); setShowForm(true); }
 
   async function saveBook(e) {
     e.preventDefault(); setSaving(true); setNotice('');
@@ -990,6 +991,15 @@ function App() {
     </main>
     <nav className="bottom-nav" aria-label="Navigation principale"><button className={tab==='bibliotheque'?'active':''} onClick={()=>setTab('bibliotheque')}><span>▤</span><small>Bibliothèque</small></button><button className={tab==='statistiques'?'active':''} onClick={()=>setTab('statistiques')}><span>▥</span><small>Statistiques</small></button><button className={tab==='profil'?'active':''} onClick={()=>setTab('profil')}><span>○</span><small>Mon espace</small></button></nav>
     {showForm && <div className="modal-backdrop" onClick={()=>setShowForm(false)}><section className="book-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{editing?'MODIFIER':'NOUVEAU LIVRE'}</p><h2>{editing?'Modifier le livre':'Ajouter un livre'}</h2></div><button className="icon-button" onClick={()=>setShowForm(false)} aria-label="Fermer">×</button></div><form onSubmit={saveBook} className="book-form"><label>Titre<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Titre du livre"/></label><label>Auteur<input value={form.author} onChange={e=>setForm({...form,author:e.target.value})} placeholder="Nom de l’auteur"/></label><div className="form-grid"><label>Série<input value={form.series||""} onChange={e=>setForm({...form,series:e.target.value})} placeholder="Nom de la série"/></label><label>Numéro du tome<input value={form.volume||""} onChange={e=>setForm({...form,volume:e.target.value})} placeholder="1, 2, hors-série…"/></label></div><div className="form-grid"><label>ISBN<input value={form.isbn||''} onChange={e=>setForm({...form,isbn:e.target.value.replace(/[^0-9Xx]/g,'')})} placeholder="978…" inputMode="numeric"/></label><label>Nombre de pages<input type="number" min="0" value={form.pages} onChange={e=>setForm({...form,pages:e.target.value})} placeholder="Ex. 420"/></label><label>Genre<input value={form.genre||''} onChange={e=>setForm({...form,genre:e.target.value})} placeholder="Fantasy, roman…"/></label></div><div className="form-grid"><label>Statut<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="a_lire">À lire</option><option value="en_cours">En cours</option><option value="lu">Lu</option></select></label><label>Note / 5<select value={form.rating??''} onChange={e=>setForm({...form,rating:e.target.value})}><option value="">Pas de note</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} / 5</option>)}</select></label></div><div className="form-grid"><label>Commencé le<input type="date" value={form.started_on||''} onChange={e=>setForm({...form,started_on:e.target.value})}/></label><label>Terminé le<input type="date" value={form.finished_on||''} onChange={e=>setForm({...form,finished_on:e.target.value})}/></label></div><div className="cover-edit-row"><div className="cover-preview"><BookCover book={form}/></div><label>Couverture (URL, facultatif)<input type="url" value={form.cover_url||''} onChange={e=>setForm({...form,cover_url:e.target.value})} placeholder="https://…"/><small>L’aperçu se met à jour dès que le lien change.</small></label></div>
+<button type="button" className="secondary cover-search-toggle" onClick={()=>setShowCoverSources(value=>!value)} aria-expanded={showCoverSources}>{showCoverSources?'Masquer les sources':'⌕ Chercher une couverture ailleurs'}</button>
+{showCoverSources && <div className="cover-search-panel"><p>Rechercher « {form.title || 'titre du livre'} » {form.isbn ? '· ISBN '+form.isbn : ''}</p><div>
+<a href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent([form.isbn,form.title,form.author].filter(Boolean).join(' '))}`} target="_blank" rel="noreferrer">Google Images</a>
+<a href={`https://www.fnac.com/SearchResult/ResultList.aspx?Search=${encodeURIComponent([form.isbn,form.title].filter(Boolean).join(' '))}`} target="_blank" rel="noreferrer">Fnac</a>
+<a href={`https://www.cultura.com/search?q=${encodeURIComponent([form.isbn,form.title].filter(Boolean).join(' '))}`} target="_blank" rel="noreferrer">Cultura</a>
+<a href={`https://www.amazon.fr/s?k=${encodeURIComponent([form.isbn,form.title].filter(Boolean).join(' '))}`} target="_blank" rel="noreferrer">Amazon</a>
+<a href={`https://www.google.com/search?tbm=bks&q=${encodeURIComponent([form.isbn,form.title].filter(Boolean).join(' '))}`} target="_blank" rel="noreferrer">Google Books</a>
+<a href={`https://openlibrary.org/search?q=${encodeURIComponent([form.isbn,form.title].filter(Boolean).join(' '))}`} target="_blank" rel="noreferrer">Open Library</a>
+</div></div>}
 <button type="button" className="secondary lookup-pages" onClick={lookupBookPages} disabled={pageLookupLoading}>{pageLookupLoading?'Recherche en cours…':'Rechercher le nombre de pages'}</button><div className="metadata-sources"><span>Rechercher / vérifier cette fiche</span><div>
 <a href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(form.title+' '+(form.author||''))}`} target="_blank" rel="noreferrer">Images</a>
 <a href={`https://www.wikidata.org/w/index.php?search=${encodeURIComponent(form.title+' '+(form.author||''))}`} target="_blank" rel="noreferrer">Wikidata</a>
