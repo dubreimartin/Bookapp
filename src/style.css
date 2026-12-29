@@ -28,6 +28,8 @@
 /* Fonctions de confort BookApp */
 .update-button{border:1px solid #dfe2ed;background:#fff;color:var(--blue);border-radius:8px;padding:8px 10px;font-size:11px;font-weight:700;white-space:nowrap}
 .update-button:disabled{opacity:.55}
+.update-wrap{display:flex;align-items:center;gap:6px}
+.app-version{font-size:10px;font-weight:700;letter-spacing:.03em;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .top-actions{gap:9px}
 .book-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 6px}
 .genre-tag{display:inline-flex;align-items:center;border-radius:5px;padding:3px 7px;font-size:9px;font-weight:700;letter-spacing:.02em}
