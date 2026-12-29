@@ -56,43 +56,43 @@ async function replaceBooks(books) {
 
 
 const initialBooks = [
-  ["La collision","Paul Gasnier",176,"Littérature française","lu"],
-  ["Tout le bleu du ciel","Mélissa Da Costa",840,"Littérature française","lu"],
-  ["The Silent Feminine Power","Lana Cressel",41,"Développement personnel","lu"],
-  ["5 leçons sur la psychanalyse","Sigmund Freud",100,"Psychologie","lu"],
-  ["L'Espace d'un an","Becky Chambers",432,"Science-fiction","lu"],
-  ["Impénétrable","Alix Garin",304,"Roman graphique","lu"],
-  ["A Closed and Common Orbit","Becky Chambers",384,"Science-fiction","lu"],
-  ["Moi en double","Audrey Lainé et Navie",144,"Roman graphique","lu"],
-  ["Les lendemains","Mélissa Da Costa",384,"Littérature française","lu"],
-  ["Je revenais des autres","Mélissa Da Costa",696,"Littérature française","lu"],
-  ["La doublure","Mélissa Da Costa",698,"Littérature française","lu"],
-  ["Sentir et savoir","Antonio R. Damasio",240,"Essai","en_cours"],
-  ["Douleurs fantômes","Mélissa Da Costa",448,"Littérature française","lu"],
-  ["Fourth Wing","Rebecca Yarros",992,"Romantasy","lu"],
-  ["Iron Flame","Rebecca Yarros",720,"Romantasy","lu"],
-  ["Onyx Storm","Rebecca Yarros",1168,"Romantasy","lu"],
-  ["Les gens heureux lisent et boivent du café","Agnès Martin-Lugand",186,"Littérature française","lu"],
-  ["The Cruel Prince","Holly Black",384,"Fantasy","lu"],
-  ["The Wicked King","Holly Black",368,"Fantasy","lu"],
-  ["The Queen of Nothing","Holly Black",320,"Fantasy","lu"],
-  ["Beasts of the Briar — Tome 1","Elizabeth Helen",571,"Romantasy","lu"],
-  ["Beasts of the Briar — Tome 2","Elizabeth Helen",872,"Romantasy","lu"],
-  ["Beasts of the Briar — Tome 3","Elizabeth Helen",936,"Romantasy","lu"],
-  ["Beasts of the Briar — Tome 4","Elizabeth Helen",1179,"Romantasy","lu"],
-  ["Le Château de Hurle","Diana Wynne Jones",432,"Fantasy","lu"],
-  ["A Court of Thorns and Roses","Sarah J. Maas",448,"Romantasy","lu"],
-  ["A Court of Mist and Fury","Sarah J. Maas",656,"Romantasy","lu"],
-  ["A Court of Wings and Ruin","Sarah J. Maas",736,"Romantasy","lu"],
-  ["A Court of Frost and Starlight","Sarah J. Maas",272,"Romantasy","en_cours"],
-  ["A Court of Silver Flames","Sarah J. Maas",784,"Romantasy","lu"],
-  ["A Court of Splintered Harmony","Sarah J. Maas",352,"Romantasy","lu"],
-  ["Beasts of the Briar — Tome 5","Elizabeth Helen",705,"Romantasy","lu"],
-  ["Beasts of the Briar — Tome 6","Elizabeth Helen",479,"Romantasy","lu"],
-  ["Beasts of the Briar — Tome 7","Elizabeth Helen",510,"Romantasy","en_cours"]
-].map(([title,author,pages,genre,status],i)=>({
+  ["La collision","Paul Gasnier",176,"Littérature française","lu","2025-12-01","2026-01-15"],
+  ["Tout le bleu du ciel","Mélissa Da Costa",840,"Littérature française","lu","2026-01-01","2026-01-15"],
+  ["The Silent Feminine Power","Lana Cressel",41,"Développement personnel","lu","2026-01-01","2026-01-15"],
+  ["5 leçons sur la psychanalyse","Sigmund Freud",100,"Psychologie","lu","2026-01-01","2026-01-15"],
+  ["L'Espace d'un an","Becky Chambers",432,"Science-fiction","lu","2026-02-01","2026-02-15"],
+  ["Impénétrable","Alix Garin",304,"Roman graphique","lu","2026-02-01","2026-02-15"],
+  ["A Closed and Common Orbit","Becky Chambers",384,"Science-fiction","lu","2026-02-01","2026-02-15"],
+  ["Moi en double","Audrey Lainé et Navie",144,"Roman graphique","lu","2026-02-01","2026-02-15"],
+  ["Les lendemains","Mélissa Da Costa",384,"Littérature française","lu","2026-02-01","2026-03-15"],
+  ["Je revenais des autres","Mélissa Da Costa",696,"Littérature française","lu","2026-03-01","2026-03-15"],
+  ["La doublure","Mélissa Da Costa",698,"Littérature française","lu","2026-03-01","2026-03-15"],
+  ["Sentir et savoir","Antonio R. Damasio",240,"Essai","abandonne","2026-03-01",""],
+  ["Douleurs fantômes","Mélissa Da Costa",448,"Littérature française","lu","2026-03-01","2026-03-15"],
+  ["Fourth Wing","Rebecca Yarros",992,"Romantasy","lu","2026-04-01","2026-04-15"],
+  ["Iron Flame","Rebecca Yarros",720,"Romantasy","lu","2026-04-01","2026-04-15"],
+  ["Onyx Storm","Rebecca Yarros",1168,"Romantasy","lu","2026-04-01","2026-04-15"],
+  ["Les gens heureux lisent et boivent du café","Agnès Martin-Lugand",186,"Littérature française","lu","2026-05-01","2026-05-15"],
+  ["The Cruel Prince","Holly Black",384,"Fantasy","lu","2026-05-01","2026-05-15"],
+  ["The Wicked King","Holly Black",368,"Fantasy","lu","2026-05-01","2026-05-15"],
+  ["The Queen of Nothing","Holly Black",320,"Fantasy","lu","2026-05-01","2026-05-15"],
+  ["Beasts of the Briar — Tome 1","Elizabeth Helen",571,"Romantasy","lu","2026-06-01","2026-06-15"],
+  ["Beasts of the Briar — Tome 2","Elizabeth Helen",872,"Romantasy","lu","2026-06-01","2026-06-15"],
+  ["Beasts of the Briar — Tome 3","Elizabeth Helen",936,"Romantasy","lu","2026-06-01","2026-06-15"],
+  ["Beasts of the Briar — Tome 4","Elizabeth Helen",1179,"Romantasy","lu","2026-06-01","2026-07-15"],
+  ["Le Château de Hurle","Diana Wynne Jones",432,"Fantasy","lu","2026-07-01","2026-07-15"],
+  ["A Court of Thorns and Roses","Sarah J. Maas",448,"Romantasy","lu","2026-08-01","2026-08-15"],
+  ["A Court of Mist and Fury","Sarah J. Maas",656,"Romantasy","lu","2026-08-01","2026-08-15"],
+  ["A Court of Wings and Ruin","Sarah J. Maas",736,"Romantasy","lu","2026-08-01","2026-09-15"],
+  ["A Court of Frost and Starlight","Sarah J. Maas",272,"Romantasy","abandonne","2026-09-01",""],
+  ["A Court of Silver Flames","Sarah J. Maas",784,"Romantasy","lu","2026-09-01","2026-10-15"],
+  ["A Court of Splintered Harmony","Sarah J. Maas",352,"Romantasy","lu","2026-10-01","2026-10-15"],
+  ["Beasts of the Briar — Tome 5","Elizabeth Helen",705,"Romantasy","lu","2026-10-01","2026-11-15"],
+  ["Beasts of the Briar — Tome 6","Elizabeth Helen",479,"Romantasy","lu","2026-11-01","2026-11-15"],
+  ["Beasts of the Briar — Tome 7","Elizabeth Helen",510,"Romantasy","en_cours","2026-12-01",""]
+].map(([title,author,pages,genre,status,started_on,finished_on],i)=>({
   id:'reading-2026-'+String(i+1).padStart(2,'0'), title, author, pages, genre, status,
-  rating:null, started_on:'', finished_on:'', cover_url:'',
+  rating:null, started_on, finished_on, cover_url:'',
   notes:'Ajouté depuis ton carnet de lectures 2026.'
 }));
 
@@ -114,6 +114,13 @@ function App() {
       let saved = await getBooks();
       if (saved.length === 0) {
         await replaceBooks(initialBooks);
+        saved = await getBooks();
+      } else {
+        const known = new Map(initialBooks.map(book => [book.id, book]));
+        for (const book of saved) {
+          const seed = known.get(book.id);
+          if (seed) await putBook({...book, status:seed.status, started_on:seed.started_on, finished_on:seed.finished_on});
+        }
         saved = await getBooks();
       }
       setBooks(saved);
@@ -181,8 +188,8 @@ function App() {
       {notice && <div className="notice" role="status">{notice}<button onClick={()=>setNotice('')}>×</button></div>}
       {loading ? <div className="empty-state">Ouverture de ton carnet…</div> : tab==='bibliotheque' ? <>
         <section className="stats-strip"><div><strong>{books.length}</strong><span>livres</span></div><div><strong>{pagesRead.toLocaleString('fr-FR')}</strong><span>pages lues</span></div><div><strong>{average}{average!=='—'?' / 5':''}</strong><span>note moyenne</span></div></section>
-        <div className="toolbar"><div className="searchbox"><span>⌕</span><input aria-label="Rechercher" placeholder="Titre, auteur…" value={search} onChange={e=>setSearch(e.target.value)}/></div><select aria-label="Filtrer les livres" value={filter} onChange={e=>setFilter(e.target.value)}><option value="tous">Tous</option><option value="lu">Lus</option><option value="en_cours">En cours</option><option value="a_lire">À lire</option></select></div>
-        {filtered.length ? <div className="book-list">{filtered.map(book=><article className="book-row" key={book.id} onClick={()=>openEdit(book)}><div className="cover">{book.cover_url ? <img src={book.cover_url} alt=""/> : <div className="cover-placeholder"><span>{book.title?.slice(0,1).toUpperCase()}</span></div>}</div><div className="book-info"><h2>{book.title}</h2><p>{book.author}</p><div className="book-meta"><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span><i>·</i><span>{book.status==='lu'?'Lu':book.status==='en_cours'?'En cours':'À lire'}</span></div></div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div></article>)}</div> : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
+        <div className="toolbar"><div className="searchbox"><span>⌕</span><input aria-label="Rechercher" placeholder="Titre, auteur…" value={search} onChange={e=>setSearch(e.target.value)}/></div><select aria-label="Filtrer les livres" value={filter} onChange={e=>setFilter(e.target.value)}><option value="tous">Tous</option><option value="lu">Lus</option><option value="en_cours">En cours</option><option value="abandonne">Abandonnés</option><option value="a_lire">À lire</option></select></div>
+        {filtered.length ? <div className="book-list">{filtered.map(book=><article className="book-row" key={book.id} onClick={()=>openEdit(book)}><div className="cover">{book.cover_url ? <img src={book.cover_url} alt=""/> : <div className="cover-placeholder"><span>{book.title?.slice(0,1).toUpperCase()}</span></div>}</div><div className="book-info"><h2>{book.title}</h2><p>{book.author}</p><div className="book-meta"><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span><i>·</i><span>{book.status==='lu'?'Lu':book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':book.status==='lu'?'Lu':'À lire'}</span></div></div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div></article>)}</div> : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
       </> : tab==='statistiques' ? <section className="dashboard"><div className="metric-grid"><div className="metric-card"><span>Livres terminés</span><strong>{finished.length}</strong><small>depuis le début</small></div><div className="metric-card"><span>Pages lues</span><strong>{pagesRead.toLocaleString('fr-FR')}</strong><small>au total</small></div><div className="metric-card"><span>En cours</span><strong>{books.filter(b=>b.status==='en_cours').length}</strong><small>livres ouverts</small></div><div className="metric-card"><span>Note moyenne</span><strong>{average}{average!=='—'?' / 5':''}</strong><small>sur tes livres notés</small></div></div><div className="panel"><div className="panel-heading"><h2>Lectures terminées</h2><span>{new Date().getFullYear()}</span></div>{Array.from({length:12},(_,i)=>{const count=finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===i).length;const max=Math.max(1,...Array.from({length:12},(_,j)=>finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===j).length));return <div className="bar-row" key={i}><span>{new Intl.DateTimeFormat('fr-FR',{month:'short'}).format(new Date(2026,i,1))}</span><div className="bar-track"><div className="bar-fill" style={{width:(count?Math.max(4,count/max*100):0)+'%'}}/></div><b>{count}</b></div>})}{!finished.some(b=>b.finished_on) && <p className="muted tiny">Ajoute des dates de fin pour voir tes lectures par mois.</p>}</div></section> : <section className="panel profile-panel"><div className="profile-avatar">L.</div><h2>Ton carnet de lecture</h2><p className="muted">Tes données restent dans le stockage de ce navigateur, sur cet appareil.</p><div className="profile-line"><span>Livres enregistrés</span><strong>{books.length}</strong></div><div className="profile-line"><span>Mode de stockage</span><strong>Local · hors ligne</strong></div><div className="profile-line"><span>Sauvegarde</span><strong>Fichier JSON</strong></div><button className="primary full" onClick={exportBackup}>Exporter ma sauvegarde</button><label className="secondary full import-label">Importer une sauvegarde<input type="file" accept="application/json,.json" onChange={importBackup}/></label><p className="tiny muted">Pense à exporter régulièrement ton carnet. Une sauvegarde peut être réimportée sur un autre appareil.</p></section>}
     </main>
     <nav className="bottom-nav" aria-label="Navigation principale"><button className={tab==='bibliotheque'?'active':''} onClick={()=>setTab('bibliotheque')}><span>▤</span><small>Bibliothèque</small></button><button className={tab==='statistiques'?'active':''} onClick={()=>setTab('statistiques')}><span>▥</span><small>Statistiques</small></button><button className={tab==='profil'?'active':''} onClick={()=>setTab('profil')}><span>○</span><small>Mon espace</small></button></nav>
