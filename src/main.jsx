@@ -55,14 +55,24 @@ async function replaceBooks(books) {
 }
 
 
-function coverForIsbn(isbn) { return isbn ? 'https://covers.openlibrary.org/b/isbn/' + isbn + '-L.jpg?default=false' : ''; }
+const knownCoverOverrides = {
+  // Couvertures des éditions françaises J'ai lu de la série La femme de ménage.
+  "9782290430767": "https://media.rueducommerce.fr/r500/mktp/product/productImage/8/154/50e039aa21f24e5188806e7a70ebf808.webp",
+  "9782290430774": "https://cdn.auchan.fr/media/b0219be0-99a2-4333-a1ad-08d79ec22e92_2048x2048/B2CD/",
+  "9782290415634": "https://books.google.com/books/content?id=-9ij0QEACAAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api"
+};
+
+function coverForIsbn(isbn) {
+  return isbn ? (knownCoverOverrides[isbn] || 'https://covers.openlibrary.org/b/isbn/' + isbn + '-L.jpg?default=false') : '';
+}
 
 function BookCover({ book }) {
-  const [src, setSrc] = useState(book.cover_url || coverForIsbn(book.isbn));
+  const preferredCover = knownCoverOverrides[book.isbn] || book.cover_url || coverForIsbn(book.isbn);
+  const [src, setSrc] = useState(preferredCover);
   const [fallbackTried, setFallbackTried] = useState(false);
 
   useEffect(() => {
-    setSrc(book.cover_url || coverForIsbn(book.isbn));
+    setSrc(knownCoverOverrides[book.isbn] || book.cover_url || coverForIsbn(book.isbn));
     setFallbackTried(false);
   }, [book.id, book.cover_url, book.isbn]);
 
