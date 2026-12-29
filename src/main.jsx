@@ -122,7 +122,8 @@ const metadata2025 = {
     "isbn": "9782330165475"
   },
   "Le Culte": {
-    "pages": 805
+    "pages": 805,
+    "isbn": "9782330203313"
   },
   "Mirage": {
     "pages": 632,
@@ -141,18 +142,20 @@ const metadata2025 = {
     "isbn": "9782756000688"
   },
   "The Girl with the Make-Believe Husband": {
-    "pages": 400,
-    "isbn": "9780062388179"
+    "pages": 304,
+    "isbn": "9780063253926"
   },
   "The Other Miss Bridgerton": {
     "pages": 384,
     "isbn": "9780062388209"
   },
   "The Duke and I": {
+    "pages": 408,
     "isbn": "9780062353597"
   },
   "An Offer from a Gentleman": {
-    "isbn": "9780062353658"
+    "pages": 480,
+    "isbn": "9780063484948"
   },
   "It's in His Kiss": {
     "pages": 448,
