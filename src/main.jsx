@@ -301,49 +301,6 @@ const metadata2026 = {
   }
 };
 
-const initialBooks = [
-  ["La collision","Paul Gasnier",176,"Littérature française","lu","2025-12-01","2026-01-15"],
-  ["Tout le bleu du ciel","Mélissa Da Costa",840,"Littérature française","lu","2026-01-01","2026-01-15"],
-  ["The Silent Feminine Power","Lana Cressel",41,"Développement personnel","lu","2026-01-01","2026-01-15"],
-  ["5 leçons sur la psychanalyse","Sigmund Freud",100,"Psychologie","lu","2026-01-01","2026-01-15"],
-  ["L'Espace d'un an","Becky Chambers",432,"Science-fiction","lu","2026-02-01","2026-02-15"],
-  ["Impénétrable","Alix Garin",304,"Roman graphique","lu","2026-02-01","2026-02-15"],
-  ["A Closed and Common Orbit","Becky Chambers",384,"Science-fiction","lu","2026-02-01","2026-02-15"],
-  ["Moi en double","Audrey Lainé et Navie",144,"Roman graphique","lu","2026-02-01","2026-02-15"],
-  ["Les lendemains","Mélissa Da Costa",384,"Littérature française","lu","2026-02-01","2026-03-15"],
-  ["Je revenais des autres","Mélissa Da Costa",696,"Littérature française","lu","2026-03-01","2026-03-15"],
-  ["La doublure","Mélissa Da Costa",698,"Littérature française","lu","2026-03-01","2026-03-15"],
-  ["Sentir et savoir","Antonio R. Damasio",240,"Essai","abandonne","2026-03-01",""],
-  ["Douleurs fantômes","Mélissa Da Costa",448,"Littérature française","lu","2026-03-01","2026-03-15"],
-  ["Fourth Wing","Rebecca Yarros",992,"Romantasy","lu","2026-04-01","2026-04-15"],
-  ["Iron Flame","Rebecca Yarros",720,"Romantasy","lu","2026-04-01","2026-04-15"],
-  ["Onyx Storm","Rebecca Yarros",1168,"Romantasy","lu","2026-04-01","2026-04-15"],
-  ["Les gens heureux lisent et boivent du café","Agnès Martin-Lugand",186,"Littérature française","lu","2026-05-01","2026-05-15"],
-  ["The Cruel Prince","Holly Black",384,"Fantasy","lu","2026-05-01","2026-05-15"],
-  ["The Wicked King","Holly Black",368,"Fantasy","lu","2026-05-01","2026-05-15"],
-  ["The Queen of Nothing","Holly Black",320,"Fantasy","lu","2026-05-01","2026-05-15"],
-  ["Beasts of the Briar — Tome 1","Elizabeth Helen",571,"Romantasy","lu","2026-06-01","2026-06-15"],
-  ["Beasts of the Briar — Tome 2","Elizabeth Helen",872,"Romantasy","lu","2026-06-01","2026-06-15"],
-  ["Beasts of the Briar — Tome 3","Elizabeth Helen",936,"Romantasy","lu","2026-06-01","2026-06-15"],
-  ["Beasts of the Briar — Tome 4","Elizabeth Helen",1179,"Romantasy","lu","2026-06-01","2026-07-15"],
-  ["Le Château de Hurle","Diana Wynne Jones",432,"Fantasy","lu","2026-07-01","2026-07-15"],
-  ["A Court of Thorns and Roses","Sarah J. Maas",448,"Romantasy","lu","2026-08-01","2026-08-15"],
-  ["A Court of Mist and Fury","Sarah J. Maas",656,"Romantasy","lu","2026-08-01","2026-08-15"],
-  ["A Court of Wings and Ruin","Sarah J. Maas",736,"Romantasy","lu","2026-08-01","2026-09-15"],
-  ["A Court of Frost and Starlight","Sarah J. Maas",272,"Romantasy","abandonne","2026-09-01",""],
-  ["A Court of Silver Flames","Sarah J. Maas",784,"Romantasy","lu","2026-09-01","2026-10-15"],
-  ["A Court of Splintered Harmony","Sarah J. Maas",352,"Romantasy","lu","2026-10-01","2026-10-15"],
-  ["Beasts of the Briar — Tome 5","Elizabeth Helen",705,"Romantasy","lu","2026-10-01","2026-11-15"],
-  ["Beasts of the Briar — Tome 6","Elizabeth Helen",479,"Romantasy","lu","2026-11-01","2026-11-15"],
-  ["Beasts of the Briar — Tome 7","Elizabeth Helen",510,"Romantasy","en_cours","2026-12-01",""]
-].map(([title,author,pages,genre,status,started_on,finished_on],i)=>({
-  id:'reading-2026-'+String(i+1).padStart(2,'0'), title, author, pages, genre, status, ...seriesMetadata[title],
-  rating:null, started_on, finished_on, isbn:metadata2026[title]?.isbn || '', cover_url:coverForIsbn(metadata2026[title]?.isbn),
-  notes:'Ajouté depuis ton carnet de lectures 2026.'
-}));
-
-
-const books2025 = [["La femme de ménage","Freida McFadden","Roman","lu","2025-01-06","2025-01-07","Facile à lire mais pas très intéressant — bon moment mais pas transcendant"],["Les Secrets de la femme de ménage","Freida McFadden","Roman","lu","2025-01-08","2025-01-09","Toujours agréable à lire"],["La Femme de ménage voit tout","Freida McFadden","Roman","lu","2025-01-10","2025-01-11","Trop répétitif"],["Mamie Luger","Benoît Philippon","Roman","lu","2025-02-01","2025-02-23","Génial, suspense, humour, mais scènes de sexe hardcore qui n'apportent rien à l'histoire"],["Eragon","Christopher Paolini","Roman","lu","2025-02-24","2025-03-24","J'adore"],["The Eldest","Christopher Paolini","Roman","lu","2025-03-25","2025-04-25","J'adore"],["Brisingr","Christopher Paolini","Roman","lu","2025-04-26","2025-05-26","J'adore"],["Inheritance","Christopher Paolini","Roman","lu","2025-05-26","2025-06-01","J'adore"],["The Fork, the Witch, and the Worm","Christopher Paolini","Roman","lu","2025-06-01","2025-06-01","J'ai bien aimé"],["Murtagh","Christopher Paolini","Roman","lu","2025-06-01","2025-06-01","Bof"],["Because of Miss Bridgerton","Julia Quinn","Roman","lu","2025-06-01","2025-06-01","Chiant"],["The Girl with the Make-Believe Husband","Julia Quinn","Roman","lu","2025-06-01","2025-06-01","Bof"],["The Other Miss Bridgerton","Julia Quinn","Roman","lu","2025-06-01","2025-06-01","Le meilleur des 4 bouquins"],["First Comes Scandal","Julia Quinn","Roman","lu","2025-06-19","2025-06-23","Bof"],["Couper la douleur","Lisa Dayan","Essai","lu","2025-06-20","2025-06-20","Intéressant"],["The Duke and I","Julia Quinn","Roman","lu","2025-06-24","2025-07-06","Cool ! Ça sauve les Bridgerton à mes yeux"],["The Viscount Who Loved Me","Julia Quinn","Roman","lu","2025-05-06","2025-07-11","J'ai bien aimé ! Cool que ce soit pas comme dans la série et que les personnages soient travaillés"],["An Offer from a Gentleman","Julia Quinn","Roman","lu","2025-07-13","2025-07-19","J'ai trop aimé !!"],["Romancing Mister Bridgerton","Julia Quinn","Roman","lu","2025-07-20","2025-08-06","J'ai adoré !!"],["Le Guerrier sans âme","Orpheelin","BD","lu","2025-07-26","2025-07-26","J'ai adoré"],["To Sir Phillip, With Love","Julia Quinn","Roman","lu","2025-08-06","2025-08-16","Le meilleur des Bridgerton"],["When He Was Wicked","Julia Quinn","Roman","lu","2025-08-17","2025-08-26",""],["It's in His Kiss","Julia Quinn","Roman","lu","2025-08-27","2025-09-02",""],["On the Way to the Wedding","Julia Quinn","Roman","lu","2025-09-03","2025-09-10",""],["Cyanure","Camilla Läckberg","Roman","lu","2025-09-10","2025-09-14","C'était nul"],["La Boîte à magie","Camilla Läckberg & Henrik Fexeus","Roman","lu","2025-10-01","2025-10-01","C'était super génial"],["Le Culte","Camilla Läckberg & Henrik Fexeus","Roman","lu","2025-10-01","2025-10-01","C'était super génial"],["Mirage","Camilla Läckberg & Henrik Fexeus","Roman","lu","2025-10-01","2025-10-01","C'était super génial"],["Mémoires sauvages","Maurice Trogoff","Roman","lu","2025-10-01","2025-10-01","Super génial, livré prêté par Didier, très dépaysant"],["Le Festin nu","William Burroughs","Roman","abandonne","2025-10-01","","Pas fini car trop décousu"],["Queen Charlotte","Julia Quinn","Roman","lu","2025-11-01","2025-11-01","J'ai adoré, le meilleur des Bridgerton à mon goût"],["Éclore","Aude Mermilliod","BD","lu","2025-11-01","2025-11-01","Trop bonne lecture, m'a fait beaucoup de bien"],["Alyte","Jérémie Moreau","BD","lu","2025-11-01","2025-11-01","Trop mignon et beau"],["Pink Diary — Tome 1","Jenny","Manga","lu","2025-12-17","2025-12-17","Ça fait du bien"],["Pink Diary — Tome 2","Jenny","Manga","lu","2025-12-18","2025-12-18","Ça fait du bien"],["Pink Diary — Tome 3","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 4","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 5","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 6","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 7","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 8","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"]];
 const seriesMetadata = {
   "La femme de ménage": {
     "series": "La femme de ménage",
@@ -571,6 +528,49 @@ const seriesMetadata = {
   }
 };
 
+const initialBooks = [
+  ["La collision","Paul Gasnier",176,"Littérature française","lu","2025-12-01","2026-01-15"],
+  ["Tout le bleu du ciel","Mélissa Da Costa",840,"Littérature française","lu","2026-01-01","2026-01-15"],
+  ["The Silent Feminine Power","Lana Cressel",41,"Développement personnel","lu","2026-01-01","2026-01-15"],
+  ["5 leçons sur la psychanalyse","Sigmund Freud",100,"Psychologie","lu","2026-01-01","2026-01-15"],
+  ["L'Espace d'un an","Becky Chambers",432,"Science-fiction","lu","2026-02-01","2026-02-15"],
+  ["Impénétrable","Alix Garin",304,"Roman graphique","lu","2026-02-01","2026-02-15"],
+  ["A Closed and Common Orbit","Becky Chambers",384,"Science-fiction","lu","2026-02-01","2026-02-15"],
+  ["Moi en double","Audrey Lainé et Navie",144,"Roman graphique","lu","2026-02-01","2026-02-15"],
+  ["Les lendemains","Mélissa Da Costa",384,"Littérature française","lu","2026-02-01","2026-03-15"],
+  ["Je revenais des autres","Mélissa Da Costa",696,"Littérature française","lu","2026-03-01","2026-03-15"],
+  ["La doublure","Mélissa Da Costa",698,"Littérature française","lu","2026-03-01","2026-03-15"],
+  ["Sentir et savoir","Antonio R. Damasio",240,"Essai","abandonne","2026-03-01",""],
+  ["Douleurs fantômes","Mélissa Da Costa",448,"Littérature française","lu","2026-03-01","2026-03-15"],
+  ["Fourth Wing","Rebecca Yarros",992,"Romantasy","lu","2026-04-01","2026-04-15"],
+  ["Iron Flame","Rebecca Yarros",720,"Romantasy","lu","2026-04-01","2026-04-15"],
+  ["Onyx Storm","Rebecca Yarros",1168,"Romantasy","lu","2026-04-01","2026-04-15"],
+  ["Les gens heureux lisent et boivent du café","Agnès Martin-Lugand",186,"Littérature française","lu","2026-05-01","2026-05-15"],
+  ["The Cruel Prince","Holly Black",384,"Fantasy","lu","2026-05-01","2026-05-15"],
+  ["The Wicked King","Holly Black",368,"Fantasy","lu","2026-05-01","2026-05-15"],
+  ["The Queen of Nothing","Holly Black",320,"Fantasy","lu","2026-05-01","2026-05-15"],
+  ["Beasts of the Briar — Tome 1","Elizabeth Helen",571,"Romantasy","lu","2026-06-01","2026-06-15"],
+  ["Beasts of the Briar — Tome 2","Elizabeth Helen",872,"Romantasy","lu","2026-06-01","2026-06-15"],
+  ["Beasts of the Briar — Tome 3","Elizabeth Helen",936,"Romantasy","lu","2026-06-01","2026-06-15"],
+  ["Beasts of the Briar — Tome 4","Elizabeth Helen",1179,"Romantasy","lu","2026-06-01","2026-07-15"],
+  ["Le Château de Hurle","Diana Wynne Jones",432,"Fantasy","lu","2026-07-01","2026-07-15"],
+  ["A Court of Thorns and Roses","Sarah J. Maas",448,"Romantasy","lu","2026-08-01","2026-08-15"],
+  ["A Court of Mist and Fury","Sarah J. Maas",656,"Romantasy","lu","2026-08-01","2026-08-15"],
+  ["A Court of Wings and Ruin","Sarah J. Maas",736,"Romantasy","lu","2026-08-01","2026-09-15"],
+  ["A Court of Frost and Starlight","Sarah J. Maas",272,"Romantasy","abandonne","2026-09-01",""],
+  ["A Court of Silver Flames","Sarah J. Maas",784,"Romantasy","lu","2026-09-01","2026-10-15"],
+  ["A Court of Splintered Harmony","Sarah J. Maas",352,"Romantasy","lu","2026-10-01","2026-10-15"],
+  ["Beasts of the Briar — Tome 5","Elizabeth Helen",705,"Romantasy","lu","2026-10-01","2026-11-15"],
+  ["Beasts of the Briar — Tome 6","Elizabeth Helen",479,"Romantasy","lu","2026-11-01","2026-11-15"],
+  ["Beasts of the Briar — Tome 7","Elizabeth Helen",510,"Romantasy","en_cours","2026-12-01",""]
+].map(([title,author,pages,genre,status,started_on,finished_on],i)=>({
+  id:'reading-2026-'+String(i+1).padStart(2,'0'), title, author, pages, genre, status, ...seriesMetadata[title],
+  rating:null, started_on, finished_on, isbn:metadata2026[title]?.isbn || '', cover_url:coverForIsbn(metadata2026[title]?.isbn),
+  notes:'Ajouté depuis ton carnet de lectures 2026.'
+}));
+
+
+const books2025 = [["La femme de ménage","Freida McFadden","Roman","lu","2025-01-06","2025-01-07","Facile à lire mais pas très intéressant — bon moment mais pas transcendant"],["Les Secrets de la femme de ménage","Freida McFadden","Roman","lu","2025-01-08","2025-01-09","Toujours agréable à lire"],["La Femme de ménage voit tout","Freida McFadden","Roman","lu","2025-01-10","2025-01-11","Trop répétitif"],["Mamie Luger","Benoît Philippon","Roman","lu","2025-02-01","2025-02-23","Génial, suspense, humour, mais scènes de sexe hardcore qui n'apportent rien à l'histoire"],["Eragon","Christopher Paolini","Roman","lu","2025-02-24","2025-03-24","J'adore"],["The Eldest","Christopher Paolini","Roman","lu","2025-03-25","2025-04-25","J'adore"],["Brisingr","Christopher Paolini","Roman","lu","2025-04-26","2025-05-26","J'adore"],["Inheritance","Christopher Paolini","Roman","lu","2025-05-26","2025-06-01","J'adore"],["The Fork, the Witch, and the Worm","Christopher Paolini","Roman","lu","2025-06-01","2025-06-01","J'ai bien aimé"],["Murtagh","Christopher Paolini","Roman","lu","2025-06-01","2025-06-01","Bof"],["Because of Miss Bridgerton","Julia Quinn","Roman","lu","2025-06-01","2025-06-01","Chiant"],["The Girl with the Make-Believe Husband","Julia Quinn","Roman","lu","2025-06-01","2025-06-01","Bof"],["The Other Miss Bridgerton","Julia Quinn","Roman","lu","2025-06-01","2025-06-01","Le meilleur des 4 bouquins"],["First Comes Scandal","Julia Quinn","Roman","lu","2025-06-19","2025-06-23","Bof"],["Couper la douleur","Lisa Dayan","Essai","lu","2025-06-20","2025-06-20","Intéressant"],["The Duke and I","Julia Quinn","Roman","lu","2025-06-24","2025-07-06","Cool ! Ça sauve les Bridgerton à mes yeux"],["The Viscount Who Loved Me","Julia Quinn","Roman","lu","2025-05-06","2025-07-11","J'ai bien aimé ! Cool que ce soit pas comme dans la série et que les personnages soient travaillés"],["An Offer from a Gentleman","Julia Quinn","Roman","lu","2025-07-13","2025-07-19","J'ai trop aimé !!"],["Romancing Mister Bridgerton","Julia Quinn","Roman","lu","2025-07-20","2025-08-06","J'ai adoré !!"],["Le Guerrier sans âme","Orpheelin","BD","lu","2025-07-26","2025-07-26","J'ai adoré"],["To Sir Phillip, With Love","Julia Quinn","Roman","lu","2025-08-06","2025-08-16","Le meilleur des Bridgerton"],["When He Was Wicked","Julia Quinn","Roman","lu","2025-08-17","2025-08-26",""],["It's in His Kiss","Julia Quinn","Roman","lu","2025-08-27","2025-09-02",""],["On the Way to the Wedding","Julia Quinn","Roman","lu","2025-09-03","2025-09-10",""],["Cyanure","Camilla Läckberg","Roman","lu","2025-09-10","2025-09-14","C'était nul"],["La Boîte à magie","Camilla Läckberg & Henrik Fexeus","Roman","lu","2025-10-01","2025-10-01","C'était super génial"],["Le Culte","Camilla Läckberg & Henrik Fexeus","Roman","lu","2025-10-01","2025-10-01","C'était super génial"],["Mirage","Camilla Läckberg & Henrik Fexeus","Roman","lu","2025-10-01","2025-10-01","C'était super génial"],["Mémoires sauvages","Maurice Trogoff","Roman","lu","2025-10-01","2025-10-01","Super génial, livré prêté par Didier, très dépaysant"],["Le Festin nu","William Burroughs","Roman","abandonne","2025-10-01","","Pas fini car trop décousu"],["Queen Charlotte","Julia Quinn","Roman","lu","2025-11-01","2025-11-01","J'ai adoré, le meilleur des Bridgerton à mon goût"],["Éclore","Aude Mermilliod","BD","lu","2025-11-01","2025-11-01","Trop bonne lecture, m'a fait beaucoup de bien"],["Alyte","Jérémie Moreau","BD","lu","2025-11-01","2025-11-01","Trop mignon et beau"],["Pink Diary — Tome 1","Jenny","Manga","lu","2025-12-17","2025-12-17","Ça fait du bien"],["Pink Diary — Tome 2","Jenny","Manga","lu","2025-12-18","2025-12-18","Ça fait du bien"],["Pink Diary — Tome 3","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 4","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 5","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 6","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 7","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 8","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"]];
 const booksDecember2026 = [
  {id:'reading-2026-bd-01',title:"Mémoires d'outre-monde",author:"Narcisse Pelletier — récit inspiré de son histoire",pages:64,genre:"BD",status:"lu",rating:null,started_on:"2026-12-15",finished_on:"2026-12-15",cover_url:"",isbn:"9782888906360",...seriesMetadata["Mémoires d'outre-monde"],notes:"Tome 1 de la trilogie Narcisse. Date précise non indiquée : lecture située en décembre 2026."},
  {id:'reading-2026-bd-02',title:"Terra Nullius",author:"Narcisse Pelletier — récit inspiré de son histoire",pages:64,genre:"BD",status:"lu",rating:null,started_on:"2026-12-15",finished_on:"2026-12-15",cover_url:"",isbn:"9782888907275",...seriesMetadata["Terra Nullius"],notes:"Tome 2 de la trilogie Narcisse. Date précise non indiquée : lecture située en décembre 2026."},
