@@ -292,6 +292,12 @@ const metadata2026 = {
   },
   "Beasts of the Briar — Tome 4": {
     "isbn": "9782385792176"
+  },
+  "La doublure": {
+    "isbn": "9782253244585"
+  },
+  "Iron Flame": {
+    "isbn": "9782755671483"
   }
 };
 
