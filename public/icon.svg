@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="88" fill="#f8f8f5"/>
-  <path d="M66 70h156c78 0 112 37 112 91 0 35-18 59-48 73 39 12 61 39 61 79 0 61-43 97-120 97H66V70zm78 67v79h72c28 0 42-13 42-40 0-25-15-39-43-39h-71zm0 145v82h80c31 0 47-14 47-41 0-27-16-41-48-41h-79z" fill="#111"/>
-  <path d="M279 410 408 119l104 291h-75l-29-79h-83l-28 79h-18zm70-139h39l-20-54-19 54z" fill="#111"/>
-  <path d="M398 331h39l-20-54-19 54z" fill="#1020bb"/>
-  <path d="M344 421h168v15H344z" fill="#1020bb"/>
-  <g fill="#f8f8f5" stroke="#111" stroke-width="8" stroke-linejoin="miter">
-    <path d="M43 345 177 312l142 34-142 36z"/>
-    <path d="M43 382 177 349l142 34-142 36z"/>
-    <path d="M43 419 177 386l142 34-142 36z"/>
-  </g>
-  <g stroke="#111" stroke-width="5">
-    <path d="M180 349 304 379M180 386 304 416M180 423 304 453"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1020bb"/><text x="256" y="304" text-anchor="middle" fill="#fff" font-family="Helvetica Neue,Arial,sans-serif" font-size="168" font-weight="300" letter-spacing="-17">B/A</text></svg>
