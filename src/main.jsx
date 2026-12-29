@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const DB_NAME = 'lectures-carnet';
 const STORE = 'books';
 
@@ -676,21 +676,26 @@ const historicalBooks = books2025.map(([title,author,genre,status,started_on,fin
  rating:null, started_on, finished_on, cover_url:coverForIsbn(metadata2025[title]?.isbn), notes, updated_at:'2025-12-31T12:00:00.000Z'
 }));
 
+const genrePalette = [
+  ['#1020bb','#ffffff'],['#c62828','#ffffff'],['#087f5b','#ffffff'],
+  ['#a51c78','#ffffff'],['#d05a00','#ffffff'],['#5630a8','#ffffff'],
+  ['#006b83','#ffffff'],['#8a5a00','#ffffff']
+];
+function colorsForGenre(genre) {
+  const value = (genre || 'Non défini').trim();
+  const hash = [...value.toLocaleLowerCase('fr')].reduce((n,c)=>n+c.charCodeAt(0),0);
+  return genrePalette[hash % genrePalette.length];
+}
+
 function BookRow({ book, onOpen }) {
-  const palette = [
-    ['#1020bb','#ffffff'],['#c62828','#ffffff'],['#087f5b','#ffffff'],
-    ['#a51c78','#ffffff'],['#d05a00','#ffffff'],['#5630a8','#ffffff'],
-    ['#006b83','#ffffff'],['#8a5a00','#ffffff']
-  ];
   const genre = (book.genre || 'Non défini').trim();
-  const hash = [...genre.toLocaleLowerCase('fr')].reduce((n,c)=>n+c.charCodeAt(0),0);
-  const [bg, color] = palette[hash % palette.length];
+  const [bg, color] = colorsForGenre(genre);
   return <article className={`book-row ${missingBookInfo(book) ? "book-incomplete" : ""}`} onClick={()=>onOpen(book)}>
     <BookCover book={book}/>
     <div className="book-info"><h2>{book.title}</h2><p>{book.author || "Auteur à renseigner"}</p>
-      <div className="book-tags">{genre && <span className="genre-tag" style={{background:bg,color}}>{genre}</span>}{missingBookInfo(book) && <span className="missing-flag">À compléter</span>}</div>
+      {missingBookInfo(book) && <div className="book-tags"><span className="missing-flag">À compléter</span></div>}
       {book.series && <p className="series-meta">{book.series}{book.volume ? " · Tome "+book.volume : ""}</p>}
-      <div className="book-meta"><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span><i>·</i>{book.status==='lu'?<span className="read-check" aria-label="Lu" title="Lu">✓</span>:<span>{book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':'À lire'}</span>}</div>
+      <div className="book-meta"><span className="genre-tag" style={{background:bg,color}}>{genre}</span><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span>{book.status==='lu'?<span className="read-check" aria-label="Lu" title="Lu">✓</span>:<span className="book-status">{book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':'À lire'}</span>}</div>
     </div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div>
   </article>;
 }
@@ -1009,14 +1014,13 @@ function App() {
       <section className="welcome"><div><p className="eyebrow">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(new Date()).toUpperCase()}</p><h1>{tab==='bibliotheque'?'Ma bibliothèque':tab==='annee'?'Mon année':tab==='etagere'?'Mon étagère':tab==='statistiques'?'Mes statistiques':'Mon espace'}</h1><p className="muted">{tab==='bibliotheque'?'Tous tes livres, au même endroit.':tab==='annee'?'Retrouve tes lectures mois après mois.':tab==='etagere'?'Tous les livres terminés, rangés sur ton étagère.':tab==='statistiques'?'Deux années de lecture en perspective.':'Tes préférences et tes sauvegardes.'}</p></div>{tab==='bibliotheque' && <button className="primary add-top" onClick={openAdd}><span>＋</span> Ajouter</button>}</section>
       {notice && <div className="notice" role="status">{notice}<button onClick={()=>setNotice('')}>×</button></div>}
       {loading ? <div className="empty-state">Ouverture de BookApp…</div> : tab==='bibliotheque' ? <>
-        <section className="stats-strip"><div><strong>{books.length}</strong><span>livres</span></div><div><strong>{pagesRead.toLocaleString('fr-FR')}</strong><span>pages lues</span></div><div><strong>{average}{average!=='—'?' / 5':''}</strong><span>note moyenne</span></div></section>
         <div className="toolbar"><div className="view-switch" role="group" aria-label="Affichage de la bibliothèque"><button className={viewMode==='list'?'selected':''} onClick={()=>setViewMode('list')} aria-label="Vue en liste">☷</button><button className={viewMode==='grid'?'selected':''} onClick={()=>setViewMode('grid')} aria-label="Vue en mosaïque">▦</button></div><div className="searchbox"><span>⌕</span><input aria-label="Rechercher" placeholder="Titre, auteur…" value={search} onChange={e=>setSearch(e.target.value)}/></div><select aria-label="Filtrer les livres" value={filter} onChange={e=>setFilter(e.target.value)}><option value="tous">Tous</option><option value="lu">Lus</option><option value="en_cours">En cours</option><option value="abandonne">Abandonnés</option><option value="a_lire">À lire</option></select><select aria-label="Trier les livres" value={sortMode} onChange={e=>setSortMode(e.target.value)}><option value="incomplete">Incomplètes d'abord</option><option value="complete">Complètes d'abord</option><option value="title">Titre A–Z</option><option value="author">Auteur A–Z</option><option value="month">Mois de lecture</option></select></div>
         {filtered.length ? (viewMode==='grid' ? <div className="cover-mosaic">{filtered.map(book=><button type="button" className="mosaic-tile" key={book.id} onClick={()=>openEdit(book)} title={book.title}><BookCover book={book}/></button>)}</div> : sortMode === 'month' ? <div className="reading-groups">{readingGroups.map(group=><details className="reading-group" key={group.key}><summary>{group.label}<span>{group.items.length} livre{group.items.length>1?'s':''}</span></summary><div className="book-list">{group.items.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div></details>)}</div> : <div className="book-list">{filtered.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div>) : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
       </> : tab==='annee' ? <section className="year-timeline">
         {monthlyReads.length ? monthlyReads.map(group=><details className="reading-group year-month" key={group.key} open={group.key===monthlyReads[0].key}><summary>{group.label}<span>{group.items.length} livre{group.items.length>1?'s':''}</span></summary><div className="book-list">{group.items.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div></details>) : <div className="empty-state"><h2>Pas encore de lecture terminée</h2><p>Les livres apparaîtront ici dès qu’une date de fin sera renseignée.</p></div>}
       </section> : tab==='etagere' ? <section className="shelf-section">
         <div className="shelf-controls"><p className="muted tiny">Choisis une année pour afficher les livres terminés.</p><select aria-label="Année de l'étagère" value={shelfYear} onChange={e=>setShelfYear(e.target.value)}><option value="2025">2025</option><option value="2026">2026</option></select></div>
-        <div className="shelf-scene"><div className="shelf-books">{shelfBooks.map((book,index)=>{const height=Math.max(92,Math.min(164,92+Number(book.pages||0)*0.055));const width=Math.max(13,Math.min(30,12+Number(book.pages||0)*0.012));const colors=['#1020bb','#20242b','#9e2c36','#087f5b','#a51c78','#d05a00','#5630a8','#006b83'];return <button type="button" key={book.id} className="shelf-spine" style={{height:height+'px',width:width+'px',background:colors[index%colors.length]}} onClick={()=>openEdit(book)} title={book.title+' · '+(book.pages||'?')+' pages'}><span>{book.title}</span></button>})}</div><div className="shelf-board"/></div>
+        <div className="shelf-scene">{Array.from({length:3},(_,level)=>shelfBooks.slice(Math.ceil(shelfBooks.length/3)*level,Math.ceil(shelfBooks.length/3)*(level+1))).map((layer,level)=><div className="shelf-level" key={level}><div className="shelf-books" style={{gridTemplateColumns:`repeat(${Math.max(1,layer.length)},minmax(0,1fr))`}}>{layer.map(book=>{const [bg]=colorsForGenre(book.genre);const height=Math.max(76,Math.min(126,76+Number(book.pages||0)*0.045));return <button type="button" key={book.id} className="shelf-spine" style={{height:height+'px',background:bg}} onClick={()=>openEdit(book)} title={book.title+' · '+(book.genre||'Genre non renseigné')+' · '+(book.pages||'?')+' pages'}><span>{book.title}</span><small>{(book.genre||'').slice(0,14)}</small></button>})}</div><div className="shelf-board"/></div>)}</div>
         <div className="shelf-caption"><strong>{shelfBooks.length} livres</strong><span>{shelfBooks.reduce((sum,b)=>sum+Number(b.pages||0),0).toLocaleString('fr-FR')} pages · hauteur estimée de pile : {(shelfBooks.reduce((sum,b)=>sum+Number(b.pages||0),0)*0.006).toFixed(1).replace('.',',')} cm</span></div>
         {!shelfBooks.length && <p className="muted tiny">Aucun livre terminé cette année pour le moment.</p>}
       </section> : tab==='statistiques' ? <section className="dashboard">
