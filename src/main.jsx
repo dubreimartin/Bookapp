@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
+const APP_VERSION = '1.0.1';
 const DB_NAME = 'lectures-carnet';
 const STORE = 'books';
 
@@ -977,7 +978,7 @@ function App() {
   }
 
   return <div className="app-shell">
-    <header className="topbar"><a className="wordmark" href="#" onClick={e=>{e.preventDefault();setTab('bibliotheque')}}><span className="brand-mark small">B/A</span><span>BookApp</span></a><div className="top-actions"><button className="update-button" onClick={updateApp} disabled={checkingUpdate}>{checkingUpdate?'Vérification…':updateAvailable?'Mettre à jour':'Mettre à jour'}</button><span className="privacy"><span className="privacy-dot"/> stocké sur cet iPhone</span></div></header>
+    <header className="topbar"><a className="wordmark" href="#" onClick={e=>{e.preventDefault();setTab('bibliotheque')}}><span className="brand-mark small">B/A</span><span>BookApp</span></a><div className="top-actions"><div className="update-wrap"><button className="update-button" onClick={updateApp} disabled={checkingUpdate}>{checkingUpdate?'Vérification…':updateAvailable?'Mettre à jour':'Mettre à jour'}</button><span className="app-version">v{APP_VERSION}</span></div><span className="privacy"><span className="privacy-dot"/> stocké sur cet iPhone</span></div></header>
     <main className="main-content">
       <section className="welcome"><div><p className="eyebrow">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(new Date()).toUpperCase()}</p><h1>{tab==='bibliotheque'?'Ma bibliothèque':tab==='statistiques'?'Mes statistiques':'Mon espace'}</h1><p className="muted">{tab==='bibliotheque'?'Tous tes livres, au même endroit.':tab==='statistiques'?'Un aperçu de ton année de lecture.':'Tes préférences et tes sauvegardes.'}</p></div>{tab==='bibliotheque' && <button className="primary add-top" onClick={openAdd}><span>＋</span> Ajouter</button>}</section>
       {notice && <div className="notice" role="status">{notice}<button onClick={()=>setNotice('')}>×</button></div>}
