@@ -96,6 +96,13 @@ const initialBooks = [
   notes:'Ajouté depuis ton carnet de lectures 2026.'
 }));
 
+
+const books2025 = [["La femme de ménage","Freida McFadden","Roman","lu","2025-01-06","2025-01-07","Facile à lire mais pas très intéressant — bon moment mais pas transcendant"],["Les Secrets de la femme de ménage","Freida McFadden","Roman","lu","2025-01-08","2025-01-09","Toujours agréable à lire"],["La Femme de ménage voit tout","Freida McFadden","Roman","lu","2025-01-10","2025-01-11","Trop répétitif"],["Mamie Luger","Benoît Philippon","Roman","lu","2025-02-01","2025-02-23","Génial, suspense, humour, mais scènes de sexe hardcore qui n'apportent rien à l'histoire"],["Eragon","Christopher Paolini","Roman","lu","2025-02-24","2025-03-24","J'adore"],["The Eldest","Christopher Paolini","Roman","lu","2025-03-25","2025-04-25","J'adore"],["Brisingr","Christopher Paolini","Roman","lu","2025-04-26","2025-05-26","J'adore"],["Inheritance","Christopher Paolini","Roman","lu","2025-05-26","2025-06-01","J'adore"],["The Fork, the Witch, and the Worm","Christopher Paolini","Roman","lu","2025-06-01","2025-06-01","J'ai bien aimé"],["Murtagh","Christopher Paolini","Roman","lu","2025-06-01","2025-06-01","Bof"],["Because of Miss Bridgerton","Julia Quinn","Roman","lu","2025-06-01","2025-06-01","Chiant"],["The Girl with the Make-Believe Husband","Julia Quinn","Roman","lu","2025-06-01","2025-06-01","Bof"],["The Other Miss Bridgerton","Julia Quinn","Roman","lu","2025-06-01","2025-06-01","Le meilleur des 4 bouquins"],["First Comes Scandal","Julia Quinn","Roman","lu","2025-06-19","2025-06-23","Bof"],["Couper la douleur","Lisa Dayan","Essai","lu","2025-06-20","2025-06-20","Intéressant"],["The Duke and I","Julia Quinn","Roman","lu","2025-06-24","2025-07-06","Cool ! Ça sauve les Bridgerton à mes yeux"],["The Viscount Who Loved Me","Julia Quinn","Roman","lu","2025-05-06","2025-07-11","J'ai bien aimé ! Cool que ce soit pas comme dans la série et que les personnages soient travaillés"],["An Offer from a Gentleman","Julia Quinn","Roman","lu","2025-07-13","2025-07-19","J'ai trop aimé !!"],["Romancing Mister Bridgerton","Julia Quinn","Roman","lu","2025-07-20","2025-08-06","J'ai adoré !!"],["Le Guerrier sans âme","Orpheelin","BD","lu","2025-07-26","2025-07-26","J'ai adoré"],["To Sir Phillip, With Love","Julia Quinn","Roman","lu","2025-08-06","2025-08-16","Le meilleur des Bridgerton"],["When He Was Wicked","Julia Quinn","Roman","lu","2025-08-17","2025-08-26",""],["It's in His Kiss","Julia Quinn","Roman","lu","2025-08-27","2025-09-02",""],["On the Way to the Wedding","Julia Quinn","Roman","lu","2025-09-03","2025-09-10",""],["Cyanure","Camilla Läckberg","Roman","lu","2025-09-10","2025-09-14","C'était nul"],["La Boîte à magie","Camilla Läckberg & Henrik Fexeus","Roman","lu","2025-10-01","2025-10-01","C'était super génial"],["Le Culte","Camilla Läckberg & Henrik Fexeus","Roman","lu","2025-10-01","2025-10-01","C'était super génial"],["Mirage","Camilla Läckberg & Henrik Fexeus","Roman","lu","2025-10-01","2025-10-01","C'était super génial"],["Mémoires sauvages","Maurice Trogoff","Roman","lu","2025-10-01","2025-10-01","Super génial, livré prêté par Didier, très dépaysant"],["Le Festin nu","William Burroughs","Roman","abandonne","2025-10-01","","Pas fini car trop décousu"],["Queen Charlotte","Julia Quinn","Roman","lu","2025-11-01","2025-11-01","J'ai adoré, le meilleur des Bridgerton à mon goût"],["Éclore","Aude Mermilliod","BD","lu","2025-11-01","2025-11-01","Trop bonne lecture, m'a fait beaucoup de bien"],["Alyte","Jérémie Moreau","BD","lu","2025-11-01","2025-11-01","Trop mignon et beau"],["Pink Diary — Tome 1","Jenny","Manga","lu","2025-12-17","2025-12-17","Ça fait du bien"],["Pink Diary — Tome 2","Jenny","Manga","lu","2025-12-18","2025-12-18","Ça fait du bien"],["Pink Diary — Tome 3","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 4","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 5","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 6","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 7","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 8","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"]];
+const historicalBooks = books2025.map(([title,author,genre,status,started_on,finished_on,notes],i)=>({
+ id:'reading-2025-'+String(i+1).padStart(2,'0'), title, author, pages:null, genre, status,
+ rating:null, started_on, finished_on, cover_url:'', notes, updated_at:'2025-12-31T12:00:00.000Z'
+}));
+
 function App() {
   const [books, setBooks] = useState([]);
   const [tab, setTab] = useState('bibliotheque');
@@ -112,17 +119,19 @@ function App() {
   async function refresh() {
     try {
       let saved = await getBooks();
+      const seedBooks = [...initialBooks, ...historicalBooks];
+      const known = new Map(seedBooks.map(book => [book.id, book]));
       if (saved.length === 0) {
-        await replaceBooks(initialBooks);
-        saved = await getBooks();
+        await replaceBooks(seedBooks);
       } else {
-        const known = new Map(initialBooks.map(book => [book.id, book]));
-        for (const book of saved) {
-          const seed = known.get(book.id);
-          if (seed) await putBook({...book, status:seed.status, started_on:seed.started_on, finished_on:seed.finished_on});
+        const existingIds = new Set(saved.map(book => book.id));
+        for (const seed of seedBooks) {
+          const existing = saved.find(book => book.id === seed.id);
+          if (!existing) await putBook(seed);
+          else await putBook({...existing, ...seed, cover_url:existing.cover_url || seed.cover_url, rating:existing.rating ?? seed.rating});
         }
-        saved = await getBooks();
       }
+      saved = await getBooks();
       setBooks(saved);
     } catch (error) { setNotice('Le stockage local est indisponible sur ce navigateur.'); }
     finally { setLoading(false); }
