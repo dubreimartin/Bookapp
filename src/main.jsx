@@ -208,6 +208,10 @@ const metadata2025 = {
   "Pink Diary — Tome 8": {
     "pages": 190,
     "isbn": "9782756008707"
+  },
+  "Mémoires sauvages": {
+    "pages": 312,
+    "isbn": "9782844970312"
   }
 };
 const metadata2026 = {
@@ -258,9 +262,6 @@ const metadata2026 = {
   },
   "Impénétrable": {
     "isbn": "9782808210805"
-  },
-  "Libration": {
-    "isbn": "9791036001260"
   },
   "Moi en double": {
     "isbn": "9782413002000"
