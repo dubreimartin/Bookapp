@@ -66,42 +66,66 @@ function coverForIsbn(isbn) {
   return isbn ? (knownCoverOverrides[isbn] || 'https://covers.openlibrary.org/b/isbn/' + isbn + '-L.jpg?default=false') : '';
 }
 
+function probeCover(url) {
+  return new Promise(resolve => {
+    if (!url) return resolve(false);
+    const image = new window.Image();
+    image.onload = () => resolve(image.naturalWidth > 20 && image.naturalHeight > 20);
+    image.onerror = () => resolve(false);
+    image.src = url.replace(/^http:/, 'https:');
+  });
+}
+
 function BookCover({ book }) {
-  const preferredCover = knownCoverOverrides[book.isbn] || book.cover_url || coverForIsbn(book.isbn);
-  const [src, setSrc] = useState(preferredCover);
-  const [fallbackTried, setFallbackTried] = useState(false);
-
+  const [src, setSrc] = useState('');
   useEffect(() => {
-    setSrc(knownCoverOverrides[book.isbn] || book.cover_url || coverForIsbn(book.isbn));
-    setFallbackTried(false);
-  }, [book.id, book.cover_url, book.isbn]);
-
-  async function tryGoogleBooks() {
-    if (fallbackTried) { setSrc(''); return; }
-    setFallbackTried(true);
-    try {
-      const queries = [];
-      if (book.isbn) queries.push('isbn:' + book.isbn);
-      if (book.title) queries.push('intitle:' + book.title + (book.author ? '+inauthor:' + book.author : ''));
-      for (const query of queries) {
-        const response = await fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(query) + '&maxResults=5');
-        if (!response.ok) continue;
-        const data = await response.json();
-        const volumes = data.items || [];
-        const match = volumes.find(item => item.volumeInfo?.imageLinks?.thumbnail || item.volumeInfo?.imageLinks?.smallThumbnail);
-        const image = match?.volumeInfo?.imageLinks?.thumbnail || match?.volumeInfo?.imageLinks?.smallThumbnail;
-        if (image) { setSrc(image.replace(/^http:/, 'https:')); return; }
+    let cancelled = false;
+    async function findCover() {
+      setSrc('');
+      const candidates = [];
+      try {
+        const queries = [];
+        if (book.isbn) queries.push('isbn:' + book.isbn);
+        if (book.title) queries.push('intitle:' + book.title + (book.author ? '+inauthor:' + book.author : ''));
+        for (const query of queries) {
+          const response = await fetch('https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(query) + '&maxResults=8');
+          if (!response.ok) continue;
+          const data = await response.json();
+          const items = data.items || [];
+          const match = items.find(item => {
+            const info = item.volumeInfo || {};
+            const hasImage = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail;
+            const title = (info.title || '').toLowerCase();
+            const wanted = (book.title || '').toLowerCase();
+            return hasImage && (query.startsWith('isbn:') || title.includes(wanted.slice(0, Math.min(12, wanted.length))));
+          });
+          const image = match?.volumeInfo?.imageLinks?.medium || match?.volumeInfo?.imageLinks?.thumbnail || match?.volumeInfo?.imageLinks?.smallThumbnail;
+          if (image) candidates.push(image.replace(/^http:/, 'https:'));
+        }
+      } catch (error) {
+        // La couverture de remplacement reste disponible hors réseau.
       }
-    } catch (error) {
-      // Si la recherche distante échoue, on conserve le visuel de remplacement.
+      candidates.push(knownCoverOverrides[book.isbn], book.cover_url);
+      if (book.isbn) candidates.push('https://covers.openlibrary.org/b/isbn/' + book.isbn + '-L.jpg?default=false');
+      for (const candidate of [...new Set(candidates.filter(Boolean))]) {
+        if (await probeCover(candidate)) {
+          if (!cancelled) setSrc(candidate.replace(/^http:/, 'https:'));
+          return;
+        }
+      }
     }
-    setSrc('');
-  }
+    findCover();
+    return () => { cancelled = true; };
+  }, [book.id, book.title, book.author, book.cover_url, book.isbn]);
 
   return <div className="cover">{src
-    ? <img src={src} alt={book.title ? 'Couverture de ' + book.title : 'Couverture du livre'} onError={tryGoogleBooks}/>
-    : <div className="cover-placeholder"><span>{book.title?.slice(0,1).toUpperCase()}</span></div>}
+    ? <img src={src} alt={'Couverture de ' + (book.title || 'livre')} onError={() => setSrc('')}/>
+    : <div className="cover-placeholder" aria-label={'Visuel de remplacement pour ' + (book.title || 'livre')}><span>{(book.title || 'B').slice(0,1).toUpperCase()}</span><small>{book.title || 'BOOK'}</small></div>}
   </div>;
+}
+
+function missingBookInfo(book) {
+  return !book.author?.trim() || !book.isbn?.trim() || !(Number(book.pages) > 0) || !book.genre?.trim();
 }
 const metadata2025 = {
   "La femme de ménage": {
@@ -641,7 +665,7 @@ function App() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
 
-  function emptyBook(){ return { title:'', author:'', series:'', volume:'', isbn:'', pages:'', genre:'', status:'a_lire', rating:'', started_on:'', finished_on:'', cover_url:'', notes:'' }; }
+  function emptyBook(){ return { id:crypto.randomUUID(), title:'', author:'', series:'', volume:'', isbn:'', pages:'', genre:'', status:'a_lire', rating:'', started_on:'', finished_on:'', cover_url:'', notes:'' }; }
   async function refresh() {
     try {
       let saved = await getBooks();
@@ -677,6 +701,31 @@ function App() {
   }
   useEffect(() => { refresh(); }, []);
 
+  // Enregistre automatiquement chaque changement du formulaire dans IndexedDB.
+  useEffect(() => {
+    if (!showForm || !form.title?.trim()) return;
+    const timer = window.setTimeout(async () => {
+      const payload = {
+        ...form,
+        pages: form.pages === '' ? null : Number(form.pages),
+        rating: form.rating === '' ? null : Number(form.rating),
+        id: form.id || editing?.id || crypto.randomUUID(),
+        updated_at: new Date().toISOString()
+      };
+      try {
+        setSaving(true);
+        await putBook(payload);
+        setBooks(await getBooks());
+        setNotice('Modifications enregistrées automatiquement sur cet iPhone.');
+      } catch (error) {
+        setNotice('La sauvegarde automatique a échoué. Garde BookApp ouvert et réessaie.');
+      } finally {
+        setSaving(false);
+      }
+    }, 550);
+    return () => window.clearTimeout(timer);
+  }, [form, showForm, editing]);
+
   const filtered = useMemo(() => books.filter(b => {
     const matches = (b.title+' '+b.author+' '+(b.genre||'')+' '+(b.series||'')).toLowerCase().includes(search.toLowerCase());
     return matches && (filter === 'tous' || b.status === filter);
@@ -692,10 +741,10 @@ function App() {
 
   async function saveBook(e) {
     e.preventDefault(); setSaving(true); setNotice('');
-    const payload = {...form, cover_url:form.cover_url || coverForIsbn(form.isbn), pages:form.pages === '' ? null : Number(form.pages), rating:form.rating === '' ? null : Number(form.rating), id:editing?.id || crypto.randomUUID(), updated_at:new Date().toISOString()};
+    const payload = {...form, cover_url:form.cover_url || coverForIsbn(form.isbn), pages:form.pages === '' ? null : Number(form.pages), rating:form.rating === '' ? null : Number(form.rating), id:form.id || editing?.id || crypto.randomUUID(), updated_at:new Date().toISOString()};
     try {
       await putBook(payload);
-      await refresh();
+      setBooks(await getBooks());
       setShowForm(false);
       setNotice('Livre enregistré sur cet appareil.');
     } catch (error) { setNotice('Impossible d’enregistrer ce livre. Vérifie l’espace disponible sur ton téléphone.'); }
@@ -737,7 +786,7 @@ function App() {
       {loading ? <div className="empty-state">Ouverture de BookApp…</div> : tab==='bibliotheque' ? <>
         <section className="stats-strip"><div><strong>{books.length}</strong><span>livres</span></div><div><strong>{pagesRead.toLocaleString('fr-FR')}</strong><span>pages lues</span></div><div><strong>{average}{average!=='—'?' / 5':''}</strong><span>note moyenne</span></div></section>
         <div className="toolbar"><div className="searchbox"><span>⌕</span><input aria-label="Rechercher" placeholder="Titre, auteur…" value={search} onChange={e=>setSearch(e.target.value)}/></div><select aria-label="Filtrer les livres" value={filter} onChange={e=>setFilter(e.target.value)}><option value="tous">Tous</option><option value="lu">Lus</option><option value="en_cours">En cours</option><option value="abandonne">Abandonnés</option><option value="a_lire">À lire</option></select></div>
-        {filtered.length ? <div className="book-list">{filtered.map(book=><article className="book-row" key={book.id} onClick={()=>openEdit(book)}><BookCover book={book}/><div className="book-info"><h2>{book.title}</h2><p>{book.author}</p>{book.series && <p className="series-meta">{book.series}{book.volume ? " · Tome "+book.volume : ""}</p>}<div className="book-meta"><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span><i>·</i><span>{book.status==='lu'?'Lu':book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':book.status==='lu'?'Lu':'À lire'}</span></div></div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div></article>)}</div> : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
+        {filtered.length ? <div className="book-list">{filtered.map(book=><article className={`book-row ${missingBookInfo(book) ? "book-incomplete" : ""}`} key={book.id} onClick={()=>openEdit(book)}><BookCover book={book}/><div className="book-info"><h2>{book.title}</h2><p>{book.author || "Auteur à renseigner"}</p>{missingBookInfo(book) && <span className="missing-flag">À compléter</span>}{book.series && <p className="series-meta">{book.series}{book.volume ? " · Tome "+book.volume : ""}</p>}<div className="book-meta"><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span><i>·</i><span>{book.status==='lu'?'Lu':book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':book.status==='lu'?'Lu':'À lire'}</span></div></div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div></article>)}</div> : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
       </> : tab==='statistiques' ? <section className="dashboard"><div className="metric-grid"><div className="metric-card"><span>Livres terminés</span><strong>{finished.length}</strong><small>depuis le début</small></div><div className="metric-card"><span>Pages lues</span><strong>{pagesRead.toLocaleString('fr-FR')}</strong><small>au total</small></div><div className="metric-card"><span>En cours</span><strong>{books.filter(b=>b.status==='en_cours').length}</strong><small>livres ouverts</small></div><div className="metric-card"><span>Note moyenne</span><strong>{average}{average!=='—'?' / 5':''}</strong><small>sur tes livres notés</small></div></div><div className="panel"><div className="panel-heading"><h2>Lectures terminées</h2><span>{new Date().getFullYear()}</span></div>{Array.from({length:12},(_,i)=>{const count=finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===i).length;const max=Math.max(1,...Array.from({length:12},(_,j)=>finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===j).length));return <div className="bar-row" key={i}><span>{new Intl.DateTimeFormat('fr-FR',{month:'short'}).format(new Date(2026,i,1))}</span><div className="bar-track"><div className="bar-fill" style={{width:(count?Math.max(4,count/max*100):0)+'%'}}/></div><b>{count}</b></div>})}{!finished.some(b=>b.finished_on) && <p className="muted tiny">Ajoute des dates de fin pour voir tes lectures par mois.</p>}</div></section> : <section className="panel profile-panel"><div className="profile-avatar">B/A</div><h2>BookApp</h2><p className="muted">Tes données restent dans le stockage de ce navigateur, sur cet appareil.</p><div className="profile-line"><span>Livres enregistrés</span><strong>{books.length}</strong></div><div className="profile-line"><span>Mode de stockage</span><strong>Local · hors ligne</strong></div><div className="profile-line"><span>Sauvegarde</span><strong>Fichier JSON</strong></div><button className="primary full" onClick={exportBackup}>Exporter ma sauvegarde</button><label className="secondary full import-label">Importer une sauvegarde<input type="file" accept="application/json,.json" onChange={importBackup}/></label><p className="tiny muted">Pense à exporter régulièrement tes données BookApp. Une sauvegarde peut être réimportée sur un autre appareil.</p></section>}
     </main>
     <nav className="bottom-nav" aria-label="Navigation principale"><button className={tab==='bibliotheque'?'active':''} onClick={()=>setTab('bibliotheque')}><span>▤</span><small>Bibliothèque</small></button><button className={tab==='statistiques'?'active':''} onClick={()=>setTab('statistiques')}><span>▥</span><small>Statistiques</small></button><button className={tab==='profil'?'active':''} onClick={()=>setTab('profil')}><span>○</span><small>Mon espace</small></button></nav>
