@@ -110,13 +110,25 @@ function BookCover({ book }) {
           if (id) candidates.push('https://covers.openlibrary.org/b/id/' + id + '-L.jpg');
         }
       } catch (error) { /* source indisponible */ }
-      if (!cancelled) {\n        const unique = [...new Set(candidates.filter(Boolean))];\n        setFallbacks(failed ? unique.slice(1) : unique);\n        if (failed && unique.length) setSrc(unique[0]);\n      }
+      if (!cancelled) {
+        const unique = [...new Set(candidates.filter(Boolean))];
+        setFallbacks(failed ? unique.slice(1) : unique);
+        if (failed && unique.length) setSrc(unique[0]);
+      }
     }
     findAlternatives();
     return () => { cancelled = true; };
   }, [book.id, book.title, book.author, book.cover_url, book.isbn]);
 
-  useEffect(() => {\n    if (failed && fallbacks.length) {\n      setSrc(fallbacks[0]);\n      setFallbacks(list => list.slice(1));\n      setFailed(false);\n    }\n  }, [failed, fallbacks]);\n\n  function handleError() {
+  useEffect(() => {
+    if (failed && fallbacks.length) {
+      setSrc(fallbacks[0]);
+      setFallbacks(list => list.slice(1));
+      setFailed(false);
+    }
+  }, [failed, fallbacks]);
+
+  function handleError() {
     if (fallbacks.length) {
       setSrc(fallbacks[0]);
       setFallbacks(list => list.slice(1));
