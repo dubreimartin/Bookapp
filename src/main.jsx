@@ -234,6 +234,18 @@ const metadata2026 = {
   },
   "Je revenais des autres": {
     "isbn": "9782253936138"
+  },
+  "Tout le bleu du ciel": {
+    "isbn": "9782253915638"
+  },
+  "Sentir et savoir": {
+    "isbn": "9782738154606"
+  },
+  "Impénétrable": {
+    "isbn": "9782808210805"
+  },
+  "Libration": {
+    "isbn": "9791036001260"
   }
 };
 
