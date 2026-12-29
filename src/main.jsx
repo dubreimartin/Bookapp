@@ -54,6 +54,48 @@ async function replaceBooks(books) {
   });
 }
 
+
+const initialBooks = [
+  ["La collision","Paul Gasnier",176,"Littérature française","lu"],
+  ["Tout le bleu du ciel","Mélissa Da Costa",840,"Littérature française","lu"],
+  ["The Silent Feminine Power","Lana Cressel",41,"Développement personnel","lu"],
+  ["5 leçons sur la psychanalyse","Sigmund Freud",100,"Psychologie","lu"],
+  ["L'Espace d'un an","Becky Chambers",432,"Science-fiction","lu"],
+  ["Impénétrable","Alix Garin",304,"Roman graphique","lu"],
+  ["A Closed and Common Orbit","Becky Chambers",384,"Science-fiction","lu"],
+  ["Moi en double","Audrey Lainé et Navie",144,"Roman graphique","lu"],
+  ["Les lendemains","Mélissa Da Costa",384,"Littérature française","lu"],
+  ["Je revenais des autres","Mélissa Da Costa",696,"Littérature française","lu"],
+  ["La doublure","Mélissa Da Costa",698,"Littérature française","lu"],
+  ["Sentir et savoir","Antonio R. Damasio",240,"Essai","en_cours"],
+  ["Douleurs fantômes","Mélissa Da Costa",448,"Littérature française","lu"],
+  ["Fourth Wing","Rebecca Yarros",992,"Romantasy","lu"],
+  ["Iron Flame","Rebecca Yarros",720,"Romantasy","lu"],
+  ["Onyx Storm","Rebecca Yarros",1168,"Romantasy","lu"],
+  ["Les gens heureux lisent et boivent du café","Agnès Martin-Lugand",186,"Littérature française","lu"],
+  ["The Cruel Prince","Holly Black",384,"Fantasy","lu"],
+  ["The Wicked King","Holly Black",368,"Fantasy","lu"],
+  ["The Queen of Nothing","Holly Black",320,"Fantasy","lu"],
+  ["Beasts of the Briar — Tome 1","Elizabeth Helen",571,"Romantasy","lu"],
+  ["Beasts of the Briar — Tome 2","Elizabeth Helen",872,"Romantasy","lu"],
+  ["Beasts of the Briar — Tome 3","Elizabeth Helen",936,"Romantasy","lu"],
+  ["Beasts of the Briar — Tome 4","Elizabeth Helen",1179,"Romantasy","lu"],
+  ["Le Château de Hurle","Diana Wynne Jones",432,"Fantasy","lu"],
+  ["A Court of Thorns and Roses","Sarah J. Maas",448,"Romantasy","lu"],
+  ["A Court of Mist and Fury","Sarah J. Maas",656,"Romantasy","lu"],
+  ["A Court of Wings and Ruin","Sarah J. Maas",736,"Romantasy","lu"],
+  ["A Court of Frost and Starlight","Sarah J. Maas",272,"Romantasy","en_cours"],
+  ["A Court of Silver Flames","Sarah J. Maas",784,"Romantasy","lu"],
+  ["A Court of Splintered Harmony","Sarah J. Maas",352,"Romantasy","lu"],
+  ["Beasts of the Briar — Tome 5","Elizabeth Helen",705,"Romantasy","lu"],
+  ["Beasts of the Briar — Tome 6","Elizabeth Helen",479,"Romantasy","lu"],
+  ["Beasts of the Briar — Tome 7","Elizabeth Helen",510,"Romantasy","en_cours"]
+].map(([title,author,pages,genre,status],i)=>({
+  id:'reading-2026-'+String(i+1).padStart(2,'0'), title, author, pages, genre, status,
+  rating:null, started_on:'', finished_on:'', cover_url:'',
+  notes:'Ajouté depuis ton carnet de lectures 2026.'
+}));
+
 function App() {
   const [books, setBooks] = useState([]);
   const [tab, setTab] = useState('bibliotheque');
@@ -68,8 +110,14 @@ function App() {
 
   function emptyBook(){ return { title:'', author:'', pages:'', genre:'', status:'a_lire', rating:'', started_on:'', finished_on:'', cover_url:'', notes:'' }; }
   async function refresh() {
-    try { setBooks(await getBooks()); }
-    catch (error) { setNotice('Le stockage local est indisponible sur ce navigateur.'); }
+    try {
+      let saved = await getBooks();
+      if (saved.length === 0) {
+        await replaceBooks(initialBooks);
+        saved = await getBooks();
+      }
+      setBooks(saved);
+    } catch (error) { setNotice('Le stockage local est indisponible sur ce navigateur.'); }
     finally { setLoading(false); }
   }
   useEffect(() => { refresh(); }, []);
