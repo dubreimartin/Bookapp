@@ -174,6 +174,25 @@ const metadata2025 = {
   "Pink Diary — Tome 3": {
     "pages": 190,
     "isbn": "9782756003337"
+  },
+  "Le Guerrier sans âme": {
+    "pages": 72,
+    "isbn": "9782954483863"
+  },
+  "Pink Diary — Tome 4": {
+    "pages": 190
+  },
+  "Pink Diary — Tome 5": {
+    "pages": 190
+  },
+  "Pink Diary — Tome 6": {
+    "pages": 190
+  },
+  "Pink Diary — Tome 7": {
+    "pages": 190
+  },
+  "Pink Diary — Tome 8": {
+    "pages": 190
   }
 };
 const metadata2026 = {
@@ -206,6 +225,15 @@ const metadata2026 = {
   },
   "A Court of Splintered Harmony": {
     "isbn": "9781037200076"
+  },
+  "Le Château de Hurle": {
+    "isbn": "9782376971290"
+  },
+  "Les lendemains": {
+    "isbn": "9782253079903"
+  },
+  "Je revenais des autres": {
+    "isbn": "9782253936138"
   }
 };
 
