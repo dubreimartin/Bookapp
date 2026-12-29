@@ -6,3 +6,12 @@
 .import-label{display:block;text-align:center;cursor:pointer;margin-top:8px}.import-label input{display:block;width:100%;margin-top:8px;font-size:11px}.profile-panel .tiny{line-height:1.5;margin-top:14px}
 
 .series-meta{font-size:11px!important;color:var(--blue);margin:3px 0 5px!important;line-height:1.35;letter-spacing:.01em}
+
+/* Signalement visible des fiches bibliographiques à compléter. */
+.book-row.book-incomplete{background:#fff0ef}
+.book-row.book-incomplete:active{background:#ffe5e3}
+.missing-flag{display:inline-flex;align-items:center;margin:0 0 7px;padding:3px 7px;border-radius:4px;background:#d92d20;color:#fff;font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.book-incomplete .cover-placeholder{background:#f8dedd;color:#b42318}
+.cover-placeholder{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:5px;text-align:center}
+.cover-placeholder span{font-family:Georgia,serif;font-size:24px;line-height:1}
+.cover-placeholder small{font-size:7px;line-height:1.15;font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere;max-height:30px;overflow:hidden}
