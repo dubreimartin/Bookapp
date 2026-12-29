@@ -107,3 +107,24 @@
 .genre-bar-row b{font-size:10px;text-align:right}
 @media(min-width:520px){.cover-mosaic{grid-template-columns:repeat(4,minmax(0,1fr));gap:17px 14px}.genre-comparison{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.bottom-nav{padding-left:4px;padding-right:4px}.bottom-nav button{min-width:0;flex:1}.bottom-nav button small{font-size:9px}.bottom-nav button span{font-size:18px}.cover-mosaic{gap:10px 7px}.genre-bar-row{grid-template-columns:minmax(0,88px) 1fr 18px}}
+
+
+/* v1.3.0 — informations compactes et étagère graphique par genre */
+.book-row{min-height:88px;padding:10px 12px;gap:12px}
+.book-info p{margin-bottom:6px}
+.book-meta{display:flex;align-items:center;gap:9px;min-height:22px;flex-wrap:nowrap}
+.book-meta .genre-tag{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.book-meta>span:not(.genre-tag):not(.read-check):not(.book-status){white-space:nowrap}
+.book-status{font-size:10px;color:var(--muted);white-space:nowrap}
+.book-tags{margin:0 0 4px}
+.shelf-scene{display:flex;flex-direction:column;gap:0;padding:16px 10px 0;background:linear-gradient(180deg,#f4f3ef 0%,#e8e6df 100%);border:1px solid #d9d6ce;border-radius:12px 12px 5px 5px;overflow:hidden}
+.shelf-level{min-width:0}
+.shelf-books{min-height:142px;display:grid;align-items:end;gap:3px;padding:0 3px;overflow:hidden}
+.shelf-spine{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-width:0;width:100%;padding:8px 2px 9px;border:0;border-radius:3px 3px 0 0;box-shadow:inset 3px 0 3px #ffffff38,inset -3px 0 3px #00000028,0 1px 2px #0002;cursor:pointer;overflow:hidden}
+.shelf-spine:before{content:'';position:absolute;top:7px;left:2px;right:2px;height:3px;background:#ffffffa8;opacity:.8}
+.shelf-spine:after{content:'';position:absolute;left:2px;right:2px;bottom:5px;height:3px;background:#ffffff9c}
+.shelf-spine span{writing-mode:vertical-rl;transform:rotate(180deg);flex:1;max-height:100%;overflow:hidden;color:#fff;font-size:8px;font-weight:700;line-height:1.05;text-align:left;text-shadow:0 1px 2px #0007;letter-spacing:.01em}
+.shelf-spine small{display:block;max-width:100%;font-size:6px;line-height:1;color:#ffffffd9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;letter-spacing:.04em}
+.shelf-board{height:9px;margin:0 -10px;background:linear-gradient(180deg,#aaa69d,#88847c);box-shadow:0 3px 5px #0002}
+.shelf-caption{margin-top:12px}
+@media(max-width:390px){.book-row{gap:9px;padding:9px}.book-row .cover{width:48px;height:70px}.book-info h2{font-size:13px}.book-meta{gap:6px}.book-meta .genre-tag{font-size:8px;padding:3px 5px;max-width:44%}.book-meta>span{font-size:9px}}
