@@ -840,8 +840,10 @@ function App() {
         const data = await response.json();
         const match = (data.docs || []).find(doc => {
           const found = clean(doc.title);
+          const seriesMatch = form.series && found.includes(clean(form.series)) &&
+            (!form.volume || found.includes(clean(form.volume)));
           return Number(doc.number_of_pages_median) > 0 &&
-            (found.includes(title) || title.includes(found) || (form.series && found.includes(clean(form.series))));
+            (found.includes(title) || title.includes(found) || seriesMatch);
         });
         if (match) {
           setForm(current => ({ ...current, pages: String(match.number_of_pages_median) }));
