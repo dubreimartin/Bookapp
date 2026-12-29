@@ -607,7 +607,20 @@ function App() {
         for (const seed of seedBooks) {
           const existing = saved.find(book => book.id === seed.id);
           if (!existing) await putBook(seed);
-          else await putBook({...existing, ...seed, series:existing.series || seed.series || '', volume:existing.volume || seed.volume || '', cover_url:existing.cover_url || seed.cover_url, rating:existing.rating ?? seed.rating});
+          else await putBook({
+            ...seed,
+            ...existing,
+            // Les données déjà saisies dans l'application sont prioritaires.
+            // Le catalogue initial ne sert qu'à compléter les champs manquants.
+            series: existing.series || seed.series || '',
+            volume: existing.volume || seed.volume || '',
+            isbn: existing.isbn || seed.isbn || '',
+            pages: existing.pages ?? seed.pages ?? null,
+            genre: existing.genre || seed.genre || '',
+            cover_url: existing.cover_url || seed.cover_url || '',
+            rating: existing.rating ?? seed.rating ?? null,
+            notes: existing.notes ?? seed.notes ?? ''
+          });
         }
       }
       saved = await getBooks();
