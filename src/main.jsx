@@ -66,24 +66,21 @@ function coverForIsbn(isbn) {
   return isbn ? (knownCoverOverrides[isbn] || 'https://covers.openlibrary.org/b/isbn/' + isbn + '-L.jpg?default=false') : '';
 }
 
-function probeCover(url) {
-  return new Promise(resolve => {
-    if (!url) return resolve(false);
-    const image = new window.Image();
-    image.onload = () => resolve(image.naturalWidth > 20 && image.naturalHeight > 20);
-    image.onerror = () => resolve(false);
-    image.src = url.replace(/^http:/, 'https:');
-  });
-}
-
 function BookCover({ book }) {
-  const [src, setSrc] = useState('');
+  const firstCover = book.cover_url || knownCoverOverrides[book.isbn] ||
+    (book.isbn ? 'https://covers.openlibrary.org/b/isbn/' + book.isbn + '-L.jpg' : '');
+  const [src, setSrc] = useState(firstCover);
+  const [fallbacks, setFallbacks] = useState([]);
+  const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     let cancelled = false;
-    async function findCover() {
-      setSrc('');
-      const candidates = [book.cover_url, knownCoverOverrides[book.isbn]];
-      // Google Books : recherche exacte par ISBN puis par titre/auteur.
+    setSrc(book.cover_url || knownCoverOverrides[book.isbn] ||
+      (book.isbn ? 'https://covers.openlibrary.org/b/isbn/' + book.isbn + '-L.jpg' : ''));
+    setFallbacks([]);
+    setFailed(false);
+    async function findAlternatives() {
+      const candidates = [];
       const queries = [];
       if (book.isbn) queries.push('isbn:' + book.isbn);
       if (book.title) queries.push('intitle:' + book.title + (book.author ? '+inauthor:' + book.author : ''));
@@ -97,37 +94,39 @@ function BookCover({ book }) {
             const info = item.volumeInfo || {};
             const title = (info.title || '').toLocaleLowerCase('fr').replace(/[^a-z0-9]/g, '');
             const isbnMatch = (info.industryIdentifiers || []).some(id => id.identifier?.replace(/[^0-9X]/gi, '') === book.isbn);
-            return (info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail) &&
-              (isbnMatch || (wanted.length > 5 && (title.includes(wanted.slice(0, 12)) || wanted.includes(title.slice(0, 12)))));
+            return info.imageLinks && (isbnMatch || (wanted.length > 5 && (title.includes(wanted.slice(0, 12)) || wanted.includes(title.slice(0, 12))));
           });
-          const image = match?.volumeInfo?.imageLinks?.extraLarge || match?.volumeInfo?.imageLinks?.large || match?.volumeInfo?.imageLinks?.medium || match?.volumeInfo?.imageLinks?.thumbnail || match?.volumeInfo?.imageLinks?.smallThumbnail;
+          const links = match?.volumeInfo?.imageLinks;
+          const image = links?.extraLarge || links?.large || links?.medium || links?.thumbnail || links?.smallThumbnail;
           if (image) candidates.push(image.replace(/^http:/, 'https:').replace('&edge=curl', ''));
-        } catch (error) { /* Une source indisponible ne bloque pas les suivantes. */ }
+        } catch (error) { /* source indisponible */ }
       }
-      // Open Library : son endpoint de recherche fournit un identifiant de couverture.
       try {
         const query = book.isbn ? 'isbn=' + encodeURIComponent(book.isbn) : 'title=' + encodeURIComponent(book.title || '');
         const response = await fetch('https://openlibrary.org/search.json?' + query + '&fields=cover_i,title&limit=5');
         if (response.ok) {
           const data = await response.json();
-          const coverId = data.docs?.find(doc => doc.cover_i)?.cover_i;
-          if (coverId) candidates.push('https://covers.openlibrary.org/b/id/' + coverId + '-L.jpg');
+          const id = data.docs?.find(doc => doc.cover_i)?.cover_i;
+          if (id) candidates.push('https://covers.openlibrary.org/b/id/' + id + '-L.jpg');
         }
-      } catch (error) { /* Open Library peut être momentanément indisponible. */ }
-      if (book.isbn) candidates.push('https://covers.openlibrary.org/b/isbn/' + book.isbn + '-L.jpg');
-      for (const candidate of [...new Set(candidates.filter(Boolean))]) {
-        if (await probeCover(candidate)) {
-          if (!cancelled) setSrc(candidate.replace(/^http:/, 'https:'));
-          return;
-        }
-      }
+      } catch (error) { /* source indisponible */ }
+      if (!cancelled) setFallbacks([...new Set(candidates.filter(Boolean))]);
     }
-    findCover();
+    findAlternatives();
     return () => { cancelled = true; };
   }, [book.id, book.title, book.author, book.cover_url, book.isbn]);
 
+  function handleError() {
+    if (fallbacks.length) {
+      setSrc(fallbacks[0]);
+      setFallbacks(list => list.slice(1));
+    } else {
+      setSrc('');
+      setFailed(true);
+    }
+  }
   return <div className="cover">{src
-    ? <img src={src} alt={'Couverture de ' + (book.title || 'livre')} onError={() => setSrc('')}/>
+    ? <img src={src} alt={'Couverture de ' + (book.title || 'livre')} onError={handleError}/>
     : <div className="cover-placeholder" aria-label={'Couverture à choisir pour ' + (book.title || 'livre')}><span>{(book.title || 'B').slice(0,1).toUpperCase()}</span><small>{book.title || 'BOOK'}</small></div>}
   </div>;
 }
@@ -663,9 +662,9 @@ const historicalBooks = books2025.map(([title,author,genre,status,started_on,fin
 
 function BookRow({ book, onOpen }) {
   const palette = [
-    ['#e9efff','#2947a3'],['#fce9e7','#a33c36'],['#e5f3ec','#276749'],
-    ['#f5eddb','#87621e'],['#f0e8fa','#7041a6'],['#e2f1f3','#236c78'],
-    ['#f8e9f2','#98456f'],['#edf0e3','#596b32']
+    ['#1020bb','#ffffff'],['#c62828','#ffffff'],['#087f5b','#ffffff'],
+    ['#a51c78','#ffffff'],['#d05a00','#ffffff'],['#5630a8','#ffffff'],
+    ['#006b83','#ffffff'],['#8a5a00','#ffffff']
   ];
   const genre = (book.genre || 'Non défini').trim();
   const hash = [...genre.toLocaleLowerCase('fr')].reduce((n,c)=>n+c.charCodeAt(0),0);
