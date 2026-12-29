@@ -180,19 +180,24 @@ const metadata2025 = {
     "isbn": "9782954483863"
   },
   "Pink Diary — Tome 4": {
-    "pages": 190
+    "pages": 194,
+    "isbn": "9782756006154"
   },
   "Pink Diary — Tome 5": {
-    "pages": 190
+    "pages": 192,
+    "isbn": "9782756006161"
   },
   "Pink Diary — Tome 6": {
-    "pages": 190
+    "pages": 192,
+    "isbn": "9782756006178"
   },
   "Pink Diary — Tome 7": {
-    "pages": 190
+    "pages": 192,
+    "isbn": "9782756008691"
   },
   "Pink Diary — Tome 8": {
-    "pages": 190
+    "pages": 190,
+    "isbn": "9782756008707"
   }
 };
 const metadata2026 = {
