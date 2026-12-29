@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const DB_NAME = 'lectures-carnet';
 const STORE = 'books';
 
@@ -676,26 +676,29 @@ const historicalBooks = books2025.map(([title,author,genre,status,started_on,fin
  rating:null, started_on, finished_on, cover_url:coverForIsbn(metadata2025[title]?.isbn), notes, updated_at:'2025-12-31T12:00:00.000Z'
 }));
 
-const genrePalette = [
-  ['#1020bb','#ffffff'],['#c62828','#ffffff'],['#087f5b','#ffffff'],
-  ['#a51c78','#ffffff'],['#d05a00','#ffffff'],['#5630a8','#ffffff'],
-  ['#006b83','#ffffff'],['#8a5a00','#ffffff']
-];
-function colorsForGenre(genre) {
-  const value = (genre || 'Non défini').trim();
-  const hash = [...value.toLocaleLowerCase('fr')].reduce((n,c)=>n+c.charCodeAt(0),0);
-  return genrePalette[hash % genrePalette.length];
+
+function genreVisual(genre) {
+ const value=(genre||'Non renseigné').trim(), normalized=value.toLocaleLowerCase('fr');
+ let hash=0;for(const character of normalized)hash=(hash*31+character.charCodeAt(0))>>>0;
+ const hue=Math.round(hash*137.508%360);
+ const icon=/manga/.test(normalized)?'✦':/bd|bande dessin|comic/.test(normalized)?'▤':/roman graphique|graphique/.test(normalized)?'▧':/fantasy|fantast|romantasy/.test(normalized)?'✧':/science.?fiction|sf|anticipation/.test(normalized)?'⌁':/policier|thriller|suspense|polar/.test(normalized)?'◈':/poésie|poesie/.test(normalized)?'❋':/essai|philosophie|psychologie|développement/.test(normalized)?'◎':/jeunesse|enfant/.test(normalized)?'✿':/historique|histoire/.test(normalized)?'⌂':'●';
+ return {color:`hsl(${hue} 68% 34%)`,icon};
+}
+function donutGradient(items){
+ const total=items.reduce((sum,item)=>sum+item[1],0);if(!total)return 'conic-gradient(#e9e9e4 0% 100%)';
+ let cursor=0;const segments=items.map(([genre,count])=>{const start=cursor;cursor+=count/total*100;return `${genreVisual(genre).color} ${start.toFixed(2)}% ${cursor.toFixed(2)}%`;});
+ return `conic-gradient(${segments.join(',')})`;
 }
 
 function BookRow({ book, onOpen }) {
   const genre = (book.genre || 'Non défini').trim();
-  const [bg, color] = colorsForGenre(genre);
+  const {color:bg, icon} = genreVisual(genre);
   return <article className={`book-row ${missingBookInfo(book) ? "book-incomplete" : ""}`} onClick={()=>onOpen(book)}>
     <BookCover book={book}/>
     <div className="book-info"><h2>{book.title}</h2><p>{book.author || "Auteur à renseigner"}</p>
       {missingBookInfo(book) && <div className="book-tags"><span className="missing-flag">À compléter</span></div>}
       {book.series && <p className="series-meta">{book.series}{book.volume ? " · Tome "+book.volume : ""}</p>}
-      <div className="book-meta"><span className="genre-tag" style={{background:bg,color}}>{genre}</span><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span>{book.status==='lu'?<span className="read-check" aria-label="Lu" title="Lu">✓</span>:<span className="book-status">{book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':'À lire'}</span>}</div>
+      <div className="book-meta"><span className="genre-tag" style={{background:bg,color:'#fff'}}><i>{icon}</i>{genre}</span><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span>{book.status==='lu'?<span className="read-check" aria-label="Lu" title="Lu">✓</span>:<span className="book-status">{book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':'À lire'}</span>}</div>
     </div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div>
   </article>;
 }
@@ -718,7 +721,7 @@ function App() {
   const [pageLookupLoading, setPageLookupLoading] = useState(false);
   const [showCoverSources, setShowCoverSources] = useState(false);
   const [viewMode, setViewMode] = useState('list');
-  const [shelfYear, setShelfYear] = useState('2026');
+
 
   function emptyBook(){ return { id:crypto.randomUUID(), title:'', author:'', series:'', volume:'', isbn:'', pages:'', genre:'', status:'a_lire', rating:'', started_on:'', finished_on:'', cover_url:'', notes:'' }; }
   async function refresh() {
@@ -756,61 +759,33 @@ function App() {
   }
   useEffect(() => { refresh(); }, []);
 
-  // Enregistre le service worker de la PWA et détecte les nouvelles versions.
-  useEffect(() => {
-    if (!('serviceWorker' in navigator)) return;
-    let active = true;
-    navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js', { scope: import.meta.env.BASE_URL })
-      .then(registration => {
-        if (!active) return;
-        setAppRegistration(registration);
-        const detect = worker => {
-          if (worker?.state === 'installed' && navigator.serviceWorker.controller) setUpdateAvailable(true);
-        };
-        if (registration.waiting && navigator.serviceWorker.controller) setUpdateAvailable(true);
-        registration.addEventListener('updatefound', () => {
-          const worker = registration.installing;
-          worker?.addEventListener('statechange', () => detect(worker));
-        });
-        registration.update().catch(() => {});
-      })
-      .catch(() => {});
-    return () => { active = false; };
-  }, []);
+  // Vérifie la version à chaque ouverture et à chaque retour de connexion.
+  useEffect(()=>{
+    if(!('serviceWorker' in navigator))return;
+    let active=true,registrationRef=null;
+    const detect=worker=>{if(worker?.state==='installed'&&navigator.serviceWorker.controller)setUpdateAvailable(true);};
+    const check=async()=>{try{const registration=registrationRef||await navigator.serviceWorker.getRegistration(import.meta.env.BASE_URL);if(!registration)return;registrationRef=registration;await registration.update();if(registration.waiting&&navigator.serviceWorker.controller)setUpdateAvailable(true);}catch(error){}};
+    navigator.serviceWorker.register(import.meta.env.BASE_URL+'sw.js',{scope:import.meta.env.BASE_URL}).then(registration=>{
+      if(!active)return;registrationRef=registration;setAppRegistration(registration);
+      if(registration.waiting&&navigator.serviceWorker.controller)setUpdateAvailable(true);
+      registration.addEventListener('updatefound',()=>{const worker=registration.installing;worker?.addEventListener('statechange',()=>detect(worker));});check();
+    }).catch(()=>{});
+    const onVisibility=()=>{if(document.visibilityState==='visible')check();};
+    window.addEventListener('focus',check);window.addEventListener('online',check);document.addEventListener('visibilitychange',onVisibility);
+    return()=>{active=false;window.removeEventListener('focus',check);window.removeEventListener('online',check);document.removeEventListener('visibilitychange',onVisibility);};
+  },[]);
 
-  async function updateApp() {
+  async function updateApp(){
     setCheckingUpdate(true);
-    try {
-      const registration = appRegistration || await navigator.serviceWorker.getRegistration(import.meta.env.BASE_URL);
-      if (!registration) {
-        setNotice('La mise à jour automatique sera disponible après le prochain rechargement de BookApp.');
-        return;
-      }
+    try{
+      const registration=appRegistration||await navigator.serviceWorker.getRegistration(import.meta.env.BASE_URL);
+      if(!registration)throw new Error('registration');
       await registration.update();
-      const waiting = registration.waiting;
-      if (waiting && navigator.serviceWorker.controller) {
-        waiting.postMessage({ type: 'SKIP_WAITING' });
-        setNotice('Mise à jour téléchargée. BookApp va redémarrer…');
-        return;
-      }
-      if (registration.installing) {
-        setNotice('Nouvelle version détectée : téléchargement en cours…');
-        const worker = registration.installing;
-        worker.addEventListener('statechange', () => {
-          if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-            setUpdateAvailable(true);
-            worker.postMessage({ type: 'SKIP_WAITING' });
-          }
-        }, { once: false });
-        return;
-      }
+      if(registration.waiting&&navigator.serviceWorker.controller){registration.waiting.postMessage({type:'SKIP_WAITING'});setUpdateAvailable(false);return;}
+      if(registration.installing){const worker=registration.installing;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller){worker.postMessage({type:'SKIP_WAITING'});setUpdateAvailable(false);}});return;}
       setUpdateAvailable(false);
-      setNotice('BookApp est déjà à jour.');
-    } catch (error) {
-      setNotice('Impossible de vérifier la mise à jour. Vérifie ta connexion puis réessaie.');
-    } finally {
-      setCheckingUpdate(false);
-    }
+    }catch(error){setNotice('Impossible de télécharger la mise à jour. Réessaie lorsque tu seras en ligne.');}
+    finally{setCheckingUpdate(false);}
   }
 
   useEffect(() => {
@@ -920,6 +895,11 @@ function App() {
     });
   }, [books, search, filter, sortMode]);
 
+  const seriesGroups=useMemo(()=>{
+    const groups=new Map();
+    filtered.forEach(book=>{const label=(book.series||'').trim(),key=label?'series:'+label.toLocaleLowerCase('fr'):'book:'+book.id;if(!groups.has(key))groups.set(key,{key,label,items:[]});groups.get(key).items.push(book);});
+    return [...groups.values()];
+  },[filtered]);
   const finished = books.filter(b => b.status === 'lu');
   const readingGroups = useMemo(() => {
     const groups = new Map();
@@ -939,7 +919,6 @@ function App() {
       items
     }));
   }, [filtered]);
-  const pagesRead = finished.reduce((sum,b) => sum + Number(b.pages || 0), 0);
   const yearStats = [2025,2026].map(year => {
     const list = finished.filter(book => book.finished_on && Number(book.finished_on.slice(0,4)) === year);
     const pages = list.reduce((sum,book) => sum + Number(book.pages || 0),0);
@@ -963,6 +942,11 @@ function App() {
     return {year,total:list.length,items:Object.entries(counts).sort((a,b)=>b[1]-a[1])};
   });
   const shelfBooks = finished.filter(book=>book.finished_on && Number(book.finished_on.slice(0,4))===Number(shelfYear)).sort((a,b)=>(a.finished_on||'').localeCompare(b.finished_on||'') || a.title.localeCompare(b.title,'fr'));
+  const monthlyChartData=[2025,2026].map(year=>({year,values:Array.from({length:12},(_,month)=>finished.filter(book=>book.finished_on&&Number(book.finished_on.slice(0,4))===year&&Number(book.finished_on.slice(5,7))===month+1).length)}));
+  const monthlyChartMax=Math.max(1,...monthlyChartData.flatMap(item=>item.values));
+  const shelfBooksByYear=year=>finished.filter(book=>book.finished_on&&Number(book.finished_on.slice(0,4))===year).sort((a,b)=>(a.finished_on||'').localeCompare(b.finished_on||'')||a.title.localeCompare(b.title,'fr'));
+  const shelfStats=[2026,2025].map(year=>({year,books:shelfBooksByYear(year)}));
+  const readingDelta=yearStats[1].list.length-yearStats[0].list.length;
   const rated = finished.filter(b => b.rating);
   const average = rated.length ? (rated.reduce((sum,b) => sum + Number(b.rating || 0),0) / rated.length).toFixed(1) : '—';
 
@@ -1008,29 +992,40 @@ function App() {
     finally { event.target.value = ''; }
   }
 
+  function renderBookItem(book){return viewMode==='grid'?<button type="button" className="mosaic-tile" key={book.id} onClick={()=>openEdit(book)} title={book.title}><BookCover book={book}/></button>:<BookRow key={book.id} book={book} onOpen={openEdit}/>;}
+  function renderShelf(year,list){
+    const levels=[];for(let i=0;i<list.length;i+=14)levels.push(list.slice(i,i+14));
+    return <section className="shelf-year-panel" key={year}><div className="shelf-year-heading"><div><span className="shelf-year-kicker">COLLECTION</span><h2>{year}</h2></div><strong>{list.length} livre{list.length>1?'s':''}</strong></div>
+      <div className="shelf-scene">{levels.length?levels.map((layer,level)=><div className="shelf-level" key={level}><div className="shelf-books">{layer.map(book=>{
+        const visual=genreVisual(book.genre),kind=(book.genre||'').toLocaleLowerCase('fr'),manga=/manga/.test(kind),comic=/bd|bande dessin|roman graphique|comic/.test(kind),height=manga?94:comic?112:138,width=Math.max(manga?10:comic?9:15,Math.min(43,Number(book.pages||180)*(manga?.064:comic?.052:.058)));
+        return <button type="button" key={book.id} className={`shelf-spine ${manga?'spine-manga':comic?'spine-comic':'spine-novel'}`} style={{height:height+'px',width:width+'px',background:visual.color}} onClick={()=>openEdit(book)} title={book.title+' · '+(book.genre||'Genre non renseigné')+' · '+(book.pages||'?')+' pages'}><span>{book.title}</span><small>{visual.icon}</small></button>;
+      })}</div><div className="shelf-board"/></div>):<p className="shelf-empty">Aucune lecture terminée en {year}.</p>}</div>
+      <div className="shelf-year-foot"><span>{list.reduce((sum,book)=>sum+Number(book.pages||0),0).toLocaleString('fr-FR')} pages lues</span><span>Cliquer sur un livre pour le modifier</span></div></section>;
+  }
+
   return <div className="app-shell">
-    <header className="topbar"><a className="wordmark" href="#" onClick={e=>{e.preventDefault();setTab('bibliotheque')}}><span className="brand-mark small">B/A</span><span>BookApp</span></a><div className="top-actions"><div className="update-wrap"><button className="update-button" onClick={updateApp} disabled={checkingUpdate}>{checkingUpdate?'Vérification…':updateAvailable?'Mettre à jour':'Mettre à jour'}</button><span className="app-version">v{APP_VERSION}</span></div><span className="privacy"><span className="privacy-dot"/> stocké sur cet iPhone</span></div></header>
     <main className="main-content">
-      <section className="welcome"><div><p className="eyebrow">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(new Date()).toUpperCase()}</p><h1>{tab==='bibliotheque'?'Ma bibliothèque':tab==='annee'?'Mon année':tab==='etagere'?'Mon étagère':tab==='statistiques'?'Mes statistiques':'Mon espace'}</h1><p className="muted">{tab==='bibliotheque'?'Tous tes livres, au même endroit.':tab==='annee'?'Retrouve tes lectures mois après mois.':tab==='etagere'?'Tous les livres terminés, rangés sur ton étagère.':tab==='statistiques'?'Deux années de lecture en perspective.':'Tes préférences et tes sauvegardes.'}</p></div>{tab==='bibliotheque' && <button className="primary add-top" onClick={openAdd}><span>＋</span> Ajouter</button>}</section>
+      <section className="welcome"><div><p className="eyebrow">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(new Date()).toUpperCase()} <span className="date-version">· v{APP_VERSION}</span></p><h1>{tab==='bibliotheque'?'Ma bibliothèque':tab==='annee'?'Mon année':tab==='etagere'?'Mon étagère':tab==='statistiques'?'Mes statistiques':'Mon espace'}</h1><p className="muted">{tab==='bibliotheque'?'Tous tes livres, au même endroit.':tab==='annee'?'Retrouve tes lectures mois après mois.':tab==='etagere'?'Tous les livres terminés, rangés sur ton étagère.':tab==='statistiques'?'Deux années de lecture en perspective.':'Tes préférences et tes sauvegardes.'}</p></div>{tab==='bibliotheque' && <button className="primary add-top" onClick={openAdd}><span>＋</span> Ajouter</button>}</section>
       {notice && <div className="notice" role="status">{notice}<button onClick={()=>setNotice('')}>×</button></div>}
       {loading ? <div className="empty-state">Ouverture de BookApp…</div> : tab==='bibliotheque' ? <>
         <div className="toolbar"><div className="view-switch" role="group" aria-label="Affichage de la bibliothèque"><button className={viewMode==='list'?'selected':''} onClick={()=>setViewMode('list')} aria-label="Vue en liste">☷</button><button className={viewMode==='grid'?'selected':''} onClick={()=>setViewMode('grid')} aria-label="Vue en mosaïque">▦</button></div><div className="searchbox"><span>⌕</span><input aria-label="Rechercher" placeholder="Titre, auteur…" value={search} onChange={e=>setSearch(e.target.value)}/></div><select aria-label="Filtrer les livres" value={filter} onChange={e=>setFilter(e.target.value)}><option value="tous">Tous</option><option value="lu">Lus</option><option value="en_cours">En cours</option><option value="abandonne">Abandonnés</option><option value="a_lire">À lire</option></select><select aria-label="Trier les livres" value={sortMode} onChange={e=>setSortMode(e.target.value)}><option value="incomplete">Incomplètes d'abord</option><option value="complete">Complètes d'abord</option><option value="title">Titre A–Z</option><option value="author">Auteur A–Z</option><option value="month">Mois de lecture</option></select></div>
-        {filtered.length ? (viewMode==='grid' ? <div className="cover-mosaic">{filtered.map(book=><button type="button" className="mosaic-tile" key={book.id} onClick={()=>openEdit(book)} title={book.title}><BookCover book={book}/></button>)}</div> : sortMode === 'month' ? <div className="reading-groups">{readingGroups.map(group=><details className="reading-group" key={group.key}><summary>{group.label}<span>{group.items.length} livre{group.items.length>1?'s':''}</span></summary><div className="book-list">{group.items.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div></details>)}</div> : <div className="book-list">{filtered.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div>) : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
+        {filtered.length ? (sortMode==='month'&&viewMode==='list'?<div className="reading-groups">{readingGroups.map(group=><details className="reading-group" key={group.key}><summary>{group.label}<span>{group.items.length} livre{group.items.length>1?'s':''}</span></summary><div className="book-list">{group.items.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div></details>)}</div>:<div className="series-groups">{seriesGroups.map(group=>group.items.length>1?<details className="series-group" key={group.key}><summary><span className="series-group-title">{group.label}</span><span>{group.items.length} tomes</span></summary><div className={viewMode==='grid'?'cover-mosaic':'book-list'}>{group.items.map(renderBookItem)}</div></details>:renderBookItem(group.items[0]))}</div>) : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
       </> : tab==='annee' ? <section className="year-timeline">
         {monthlyReads.length ? monthlyReads.map(group=><details className="reading-group year-month" key={group.key} open={group.key===monthlyReads[0].key}><summary>{group.label}<span>{group.items.length} livre{group.items.length>1?'s':''}</span></summary><div className="book-list">{group.items.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div></details>) : <div className="empty-state"><h2>Pas encore de lecture terminée</h2><p>Les livres apparaîtront ici dès qu’une date de fin sera renseignée.</p></div>}
-      </section> : tab==='etagere' ? <section className="shelf-section">
-        <div className="shelf-controls"><p className="muted tiny">Choisis une année pour afficher les livres terminés.</p><select aria-label="Année de l'étagère" value={shelfYear} onChange={e=>setShelfYear(e.target.value)}><option value="2025">2025</option><option value="2026">2026</option></select></div>
-        <div className="shelf-scene">{Array.from({length:3},(_,level)=>shelfBooks.slice(Math.ceil(shelfBooks.length/3)*level,Math.ceil(shelfBooks.length/3)*(level+1))).map((layer,level)=><div className="shelf-level" key={level}><div className="shelf-books" style={{gridTemplateColumns:`repeat(${Math.max(1,layer.length)},minmax(0,1fr))`}}>{layer.map(book=>{const [bg]=colorsForGenre(book.genre);const height=Math.max(76,Math.min(126,76+Number(book.pages||0)*0.045));return <button type="button" key={book.id} className="shelf-spine" style={{height:height+'px',background:bg}} onClick={()=>openEdit(book)} title={book.title+' · '+(book.genre||'Genre non renseigné')+' · '+(book.pages||'?')+' pages'}><span>{book.title}</span><small>{(book.genre||'').slice(0,14)}</small></button>})}</div><div className="shelf-board"/></div>)}</div>
-        <div className="shelf-caption"><strong>{shelfBooks.length} livres</strong><span>{shelfBooks.reduce((sum,b)=>sum+Number(b.pages||0),0).toLocaleString('fr-FR')} pages · hauteur estimée de pile : {(shelfBooks.reduce((sum,b)=>sum+Number(b.pages||0),0)*0.006).toFixed(1).replace('.',',')} cm</span></div>
-        {!shelfBooks.length && <p className="muted tiny">Aucun livre terminé cette année pour le moment.</p>}
-      </section> : tab==='statistiques' ? <section className="dashboard">
-        <div className="year-comparison">{yearStats.map(stat=><div className="year-card" key={stat.year}><span>{stat.year}</span><strong>{stat.list.length}</strong><small>livres terminés</small><strong>{stat.pages.toLocaleString('fr-FR')}</strong><small>pages lues</small><div className="pile-metric"><span>Épaisseur cumulée estimée</span><b>{stat.heightCm.toFixed(1).replace('.',',')} cm</b></div></div>)}</div>
-        <div className="panel"><div className="panel-heading"><h2>Comparaison des années</h2><span>2025 / 2026</span></div><div className="comparison-chart">{[{label:'Livres',values:yearStats.map(x=>x.list.length),unit:''},{label:'Pages',values:yearStats.map(x=>x.pages),unit:''},{label:'Pile',values:yearStats.map(x=>x.heightCm),unit:' cm'}].map(row=>{const max=Math.max(1,...row.values);return <div className="compare-row" key={row.label}><b>{row.label}</b><div>{row.values.map((value,index)=><div className="compare-bar-line" key={index}><span>{yearStats[index].year}</span><div className="bar-track"><div className="bar-fill" style={{width:(value/max*100)+'%'}}/></div><strong>{row.label==='Pile'?value.toFixed(1).replace('.',',')+row.unit:value.toLocaleString('fr-FR')}</strong></div>)}</div></div>})}</div></div>
-        <div className="panel"><div className="panel-heading"><h2>Répartition par genre</h2><span>Livres terminés</span></div><div className="genre-comparison">{genreStats.map(group=><div className="genre-year" key={group.year}><h3>{group.year} <small>{group.total} livres</small></h3>{group.items.length?group.items.map(([genre,count])=><div className="genre-bar-row" key={genre}><span>{genre}</span><div className="bar-track"><div className="bar-fill" style={{width:(count/Math.max(1,...group.items.map(x=>x[1]))*100)+'%'}}/></div><b>{count}</b></div>):<p className="muted tiny">Aucune lecture enregistrée.</p>}</div>)}</div></div>
-        <p className="tiny muted">L’épaisseur est une estimation : 0,06 mm par page. Les livres sans pagination renseignée ne sont pas inclus dans le calcul.</p>
+      </section> : tab==='etagere' ? <section className="shelf-gallery">{shelfStats.map(item=>renderShelf(item.year,item.books))}</section> : tab==='statistiques' ? <section className="dashboard">
+        <div className="year-comparison">{yearStats.map(stat=><div className="year-card" key={stat.year}><span>{stat.year}</span><strong>{stat.list.length}</strong><small>livres terminés</small><strong>{stat.pages.toLocaleString('fr-FR')}</strong><small>pages lues</small></div>)}</div>
+        {readingDelta>0?<div className="reading-cheer"><span>✦</span><div><strong>Quelle belle progression !</strong><p>Tu as terminé {readingDelta} livre{readingDelta>1?'s':''} de plus en 2026 qu’en 2025. Continue sur cette lancée !</p></div></div>:readingDelta===0?<div className="reading-cheer"><span>✦</span><div><strong>Une belle régularité !</strong><p>Tu as terminé autant de livres en 2026 qu’en 2025.</p></div></div>:<div className="reading-cheer"><span>↗</span><div><strong>Chaque lecture compte.</strong><p>Le plaisir de lire ne se mesure pas qu’au nombre de livres. À ton rythme !</p></div></div>}
+        <div className="panel chart-panel"><div className="panel-heading"><h2>Ton rythme de lecture</h2><span>Livres terminés par mois</span></div><div className="line-chart-legend"><span><i className="legend-dot year-2025"/>2025</span><span><i className="legend-dot year-2026"/>2026</span></div>
+          <svg className="reading-line-chart" viewBox="0 0 340 142" role="img" aria-label="Courbes comparant les livres terminés chaque mois en 2025 et 2026">{[0,1,2,3].map(step=><line key={step} x1="24" x2="330" y1={18+step*34} y2={18+step*34} className="chart-gridline"/>)}
+            {monthlyChartData.map(series=><polyline key={series.year} points={series.values.map((value,index)=>`${26+index*27.4},${120-value/monthlyChartMax*96}`).join(' ')} className={`chart-line year-${series.year}`}/>)}
+            {monthlyChartData.map(series=>series.values.map((value,index)=><circle key={series.year+'-'+index} cx={26+index*27.4} cy={120-value/monthlyChartMax*96} r="3" className={`chart-point year-${series.year}`}/>))}
+            {['J','F','M','A','M','J','J','A','S','O','N','D'].map((month,index)=><text key={index} x={26+index*27.4} y="139" className="chart-month">{month}</text>)}</svg></div>
+        <div className="panel"><div className="panel-heading"><h2>Genres explorés</h2><span>Répartition des lectures</span></div><div className="donut-years">{genreStats.map(group=><div className="donut-year" key={group.year}><div className="donut-heading"><strong>{group.year}</strong><span>{group.total} livres</span></div><div className="donut-layout"><div className="donut-chart" style={{background:donutGradient(group.items)}}><div><strong>{group.total}</strong><small>livres</small></div></div><div className="donut-legend">{group.items.map(([genre,count])=>{const visual=genreVisual(genre);return <div key={genre}><i style={{background:visual.color}}/><span>{visual.icon} {genre}</span><b>{count}</b></div>})}{!group.items.length&&<span className="muted tiny">Aucune lecture</span>}</div></div></div>)}</div></div>
+        <div className="panel"><div className="panel-heading"><h2>2025 face à 2026</h2><span>Comparaison visuelle</span></div>{[{label:'Livres terminés',values:yearStats.map(x=>x.list.length)},{label:'Pages lues',values:yearStats.map(x=>x.pages)}].map(row=>{const max=Math.max(1,...row.values);return <div className="metric-compare" key={row.label}><h3>{row.label}</h3>{row.values.map((value,index)=><div className="metric-compare-line" key={index}><span>{yearStats[index].year}</span><div className="metric-compare-track"><i style={{width:(value/max*100)+'%',background:index===0?'#1020bb':'#d14b78'}}/></div><b>{value.toLocaleString('fr-FR')}</b></div>)}</div>})}</div>
       </section> : <section className="panel profile-panel"><div className="profile-avatar">B/A</div><h2>BookApp</h2><p className="muted">Tes données restent dans le stockage de ce navigateur, sur cet appareil.</p><div className="profile-line"><span>Livres enregistrés</span><strong>{books.length}</strong></div><div className="profile-line"><span>Mode de stockage</span><strong>Local · hors ligne</strong></div><div className="profile-line"><span>Sauvegarde</span><strong>Fichier JSON</strong></div><button className="primary full" onClick={exportBackup}>Exporter ma sauvegarde</button><label className="secondary full import-label">Importer une sauvegarde<input type="file" accept="application/json,.json" onChange={importBackup}/></label><p className="tiny muted">Pense à exporter régulièrement tes données BookApp. Une sauvegarde peut être réimportée sur un autre appareil.</p></section>}
     </main>
     <nav className="bottom-nav" aria-label="Navigation principale"><button className={tab==='bibliotheque'?'active':''} onClick={()=>setTab('bibliotheque')}><span>▤</span><small>Bibliothèque</small></button><button className={tab==='annee'?'active':''} onClick={()=>setTab('annee')}><span>▦</span><small>Mon année</small></button><button className={tab==='etagere'?'active':''} onClick={()=>setTab('etagere')}><span>▥</span><small>Étagère</small></button><button className={tab==='statistiques'?'active':''} onClick={()=>setTab('statistiques')}><span>⌁</span><small>Stats</small></button><button className={tab==='profil'?'active':''} onClick={()=>setTab('profil')}><span>○</span><small>Espace</small></button></nav>
+    {updateAvailable&&<div className="update-toast" role="dialog" aria-label="Mise à jour disponible"><span className="update-toast-icon">↻</span><div className="update-toast-copy"><strong>Une nouvelle version est prête</strong><p>BookApp peut être actualisée sans toucher à tes livres.</p></div><button className="primary update-toast-button" onClick={updateApp} disabled={checkingUpdate}>{checkingUpdate?'…':'Mettre à jour'}</button><button className="update-toast-close" onClick={()=>setUpdateAvailable(false)} aria-label="Plus tard">×</button></div>}
     {showForm && <div className="modal-backdrop" onClick={()=>setShowForm(false)}><section className="book-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{editing?'MODIFIER':'NOUVEAU LIVRE'}</p><h2>{editing?'Modifier le livre':'Ajouter un livre'}</h2></div><button className="icon-button" onClick={()=>setShowForm(false)} aria-label="Fermer">×</button></div><form onSubmit={saveBook} className="book-form"><label>Titre<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Titre du livre"/></label><label>Auteur<input value={form.author} onChange={e=>setForm({...form,author:e.target.value})} placeholder="Nom de l’auteur"/></label><div className="form-grid"><label>Série<input value={form.series||""} onChange={e=>setForm({...form,series:e.target.value})} placeholder="Nom de la série"/></label><label>Numéro du tome<input value={form.volume||""} onChange={e=>setForm({...form,volume:e.target.value})} placeholder="1, 2, hors-série…"/></label></div><div className="form-grid"><label>ISBN<input value={form.isbn||''} onChange={e=>setForm({...form,isbn:e.target.value.replace(/[^0-9Xx]/g,'')})} placeholder="978…" inputMode="numeric"/></label><label>Nombre de pages<input type="number" min="0" value={form.pages} onChange={e=>setForm({...form,pages:e.target.value})} placeholder="Ex. 420"/></label><label>Genre<input value={form.genre||''} onChange={e=>setForm({...form,genre:e.target.value})} placeholder="Fantasy, roman…"/></label></div><div className="form-grid"><label>Statut<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="a_lire">À lire</option><option value="en_cours">En cours</option><option value="lu">Lu</option></select></label><label>Note / 5<select value={form.rating??''} onChange={e=>setForm({...form,rating:e.target.value})}><option value="">Pas de note</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} / 5</option>)}</select></label></div><div className="form-grid"><label>Commencé le<input type="date" value={form.started_on||''} onChange={e=>setForm({...form,started_on:e.target.value})}/></label><label>Terminé le<input type="date" value={form.finished_on||''} onChange={e=>setForm({...form,finished_on:e.target.value})}/></label></div><div className="cover-edit-row"><div className="cover-preview"><BookCover book={form}/></div><label>Couverture (URL, facultatif)<input type="url" value={form.cover_url||''} onChange={e=>setForm({...form,cover_url:e.target.value})} onFocus={e=>e.currentTarget.select()} onClick={e=>e.currentTarget.select()} placeholder="https://…"/><small>L’aperçu se met à jour dès que le lien change.</small></label></div>
 <button type="button" className="secondary cover-search-toggle" onClick={()=>setShowCoverSources(value=>!value)} aria-expanded={showCoverSources}>{showCoverSources?'Masquer les sources':'⌕ Chercher une couverture ailleurs'}</button>
 {showCoverSources && <div className="cover-search-panel"><p>Rechercher « {form.title || 'titre du livre'} » {form.isbn ? '· ISBN '+form.isbn : ''}</p><div>
