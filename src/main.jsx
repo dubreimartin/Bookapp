@@ -94,7 +94,8 @@ function BookCover({ book }) {
             const info = item.volumeInfo || {};
             const title = (info.title || '').toLocaleLowerCase('fr').replace(/[^a-z0-9]/g, '');
             const isbnMatch = (info.industryIdentifiers || []).some(id => id.identifier?.replace(/[^0-9X]/gi, '') === book.isbn);
-            return info.imageLinks && (isbnMatch || (wanted.length > 5 && (title.includes(wanted.slice(0, 12)) || wanted.includes(title.slice(0, 12))));
+            const titleMatches = wanted.length > 5 && (title.includes(wanted.slice(0, 12)) || wanted.includes(title.slice(0, 12)));
+            return Boolean(info.imageLinks) && (isbnMatch || titleMatches);
           });
           const links = match?.volumeInfo?.imageLinks;
           const image = links?.extraLarge || links?.large || links?.medium || links?.thumbnail || links?.smallThumbnail;
