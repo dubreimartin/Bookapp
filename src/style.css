@@ -128,3 +128,52 @@
 .shelf-board{height:9px;margin:0 -10px;background:linear-gradient(180deg,#aaa69d,#88847c);box-shadow:0 3px 5px #0002}
 .shelf-caption{margin-top:12px}
 @media(max-width:390px){.book-row{gap:9px;padding:9px}.book-row .cover{width:48px;height:70px}.book-info h2{font-size:13px}.book-meta{gap:6px}.book-meta .genre-tag{font-size:8px;padding:3px 5px;max-width:44%}.book-meta>span{font-size:9px}}
+
+
+/* BookApp 1.4.0 */
+.date-version{font-size:10px;letter-spacing:.04em;color:#1020bb;font-weight:700}
+.toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px}
+.toolbar .view-switch{grid-column:1;grid-row:1}.toolbar .searchbox{grid-column:2 / 5;grid-row:1;min-width:0}
+.toolbar select{grid-row:2;max-width:none;width:100%}.toolbar select:nth-of-type(1){grid-column:1 / 3}.toolbar select:nth-of-type(2){grid-column:3 / 5}
+.series-groups{display:flex;flex-direction:column;gap:9px}.series-group{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.series-group summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;cursor:pointer;list-style:none}
+.series-group summary::-webkit-details-marker{display:none}.series-group summary:after{content:'＋';color:var(--blue);font-size:17px}.series-group[open] summary:after{content:'−'}
+.series-group-title{font-size:13px;font-weight:700;letter-spacing:-.02em}.series-group summary>span:nth-child(2){font-size:10px;color:var(--muted);margin-left:auto}
+.series-group .book-list,.series-group .cover-mosaic{border:0;border-top:1px solid var(--line);border-radius:0}
+.genre-tag{gap:4px}.genre-tag i{font-style:normal;font-size:10px;line-height:1}
+.shelf-gallery{display:flex;flex-direction:column;gap:24px}.shelf-year-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px 12px 12px;box-shadow:0 6px 22px #20242b08}
+.shelf-year-heading{display:flex;justify-content:space-between;align-items:flex-end;margin:0 3px 12px}.shelf-year-heading h2{font-size:27px;line-height:1;letter-spacing:-.06em;margin:3px 0 0}
+.shelf-year-heading>strong{font-size:11px;color:var(--muted);font-weight:500}.shelf-year-kicker{font-size:8px;letter-spacing:.16em;font-weight:700;color:var(--muted)}
+.shelf-scene{padding:10px 8px 0;background:linear-gradient(145deg,#f5f6f8,#e8ebf0);border:1px solid #e3e6ec;border-radius:9px 9px 4px 4px;overflow:hidden}
+.shelf-books{min-height:145px;display:flex;align-items:flex-end;justify-content:flex-start;gap:3px;padding:0 2px;flex-wrap:wrap;overflow:hidden}
+.shelf-spine{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;flex:none;min-width:8px;padding:8px 2px 9px;border:0;border-radius:2px 3px 0 0;box-shadow:inset 2px 0 2px #ffffff42,inset -2px 0 3px #00000030,0 1px 2px #10182824;cursor:pointer;overflow:hidden;transition:transform .18s ease,filter .18s ease}
+.shelf-spine:hover{transform:translateY(-3px);filter:brightness(1.08)}.shelf-spine:before{content:'';position:absolute;top:7px;left:2px;right:2px;height:2px;background:#ffffffa8}
+.shelf-spine:after{content:'';position:absolute;left:2px;right:2px;bottom:5px;height:2px;background:#ffffff9c}
+.shelf-spine span{writing-mode:vertical-rl;transform:rotate(180deg);flex:1;max-height:100%;overflow:hidden;color:#fff;font-size:8px;font-weight:700;line-height:1.05;text-align:left;text-shadow:0 1px 2px #0007}
+.shelf-spine small{display:block;color:#ffffffed;font-size:8px;font-weight:700;line-height:1}
+.spine-manga{border-radius:1px 2px 0 0}.spine-comic{border-radius:3px 3px 0 0}.spine-novel{border-radius:2px 4px 0 0}
+.shelf-board{height:8px;margin:0 -8px;background:linear-gradient(180deg,#c1c6ce,#929aa6);box-shadow:0 3px 5px #0002}
+.shelf-empty{font-size:12px;color:var(--muted);padding:20px;text-align:center}.shelf-year-foot{display:flex;justify-content:space-between;gap:8px;margin:10px 3px 0;font-size:10px;color:var(--muted)}
+.dashboard{gap:13px}.year-comparison{grid-template-columns:1fr 1fr}.year-card{border-radius:12px;padding:15px}.year-card>span{font-size:13px}.year-card>strong{font-size:28px}
+.reading-cheer{display:flex;align-items:center;gap:12px;padding:14px 15px;background:#edf0ff;border:1px solid #dfe3ff;border-radius:12px;color:#182a9d}
+.reading-cheer>span{font-size:24px}.reading-cheer strong{font-size:13px}.reading-cheer p{font-size:11px;line-height:1.45;margin:3px 0 0;color:#4652a2}
+.chart-panel{padding-bottom:10px}.line-chart-legend{display:flex;gap:15px;margin-top:-7px;margin-bottom:8px}.line-chart-legend>span{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted)}
+.legend-dot{width:7px;height:7px;border-radius:50%}.legend-dot.year-2025{background:#1020bb}.legend-dot.year-2026{background:#d14b78}
+.reading-line-chart{display:block;width:100%;height:auto;overflow:visible}.chart-gridline{stroke:#e9eaf0;stroke-width:1}
+.chart-line{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.chart-line.year-2025{stroke:#1020bb}.chart-line.year-2026{stroke:#d14b78}
+.chart-point{stroke:#fff;stroke-width:1.5}.chart-point.year-2025{fill:#1020bb}.chart-point.year-2026{fill:#d14b78}.chart-month{font-size:8px;fill:#8a8e98;text-anchor:middle}
+.donut-years{display:grid;grid-template-columns:1fr;gap:20px}.donut-year{min-width:0}.donut-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.donut-heading strong{font-size:13px}.donut-heading span{font-size:10px;color:var(--muted)}
+.donut-layout{display:grid;grid-template-columns:116px minmax(0,1fr);align-items:center;gap:15px}
+.donut-chart{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;position:relative}.donut-chart:after{content:'';position:absolute;inset:23px;background:#fff;border-radius:50%}
+.donut-chart>div{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}.donut-chart strong{font-size:21px;line-height:1.1;letter-spacing:-.05em}.donut-chart small{font-size:9px;color:var(--muted)}
+.donut-legend{display:flex;flex-direction:column;gap:7px;min-width:0}.donut-legend>div{display:grid;grid-template-columns:8px minmax(0,1fr) 16px;align-items:center;gap:6px}
+.donut-legend i{width:8px;height:8px;border-radius:2px}.donut-legend span{font-size:10px;overflow-wrap:anywhere}.donut-legend b{font-size:10px;text-align:right}
+.metric-compare{margin:14px 0 18px}.metric-compare h3{font-size:12px;margin:0 0 9px}.metric-compare-line{display:grid;grid-template-columns:38px minmax(0,1fr) 45px;gap:8px;align-items:center;margin:8px 0}
+.metric-compare-line span{font-size:10px;color:var(--muted)}.metric-compare-line b{font-size:10px;text-align:right}
+.metric-compare-track{height:10px;background:#f0f1f5;border-radius:20px;overflow:hidden}.metric-compare-track i{display:block;height:100%;border-radius:20px}
+.update-toast{position:fixed;z-index:20;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:13px;background:#fff;border:1px solid #dfe3f2;border-radius:14px;box-shadow:0 12px 38px #10182828}
+.update-toast-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;background:#edf0ff;color:var(--blue);border-radius:10px;font-size:20px}
+.update-toast-copy{min-width:0;flex:1}.update-toast-copy strong{font-size:11px}.update-toast-copy p{font-size:9px;line-height:1.35;color:var(--muted);margin:3px 0 0}
+.update-toast-button{font-size:10px;padding:9px 10px}.update-toast-close{border:0;background:transparent;color:var(--muted);font-size:18px;padding:2px}
+@media(max-width:430px){.main-content{padding:25px 14px 20px}.toolbar{grid-template-columns:auto minmax(0,1fr);gap:7px}.toolbar .view-switch{grid-column:1;grid-row:1}.toolbar .searchbox{grid-column:2;grid-row:1}.toolbar select:nth-of-type(1){grid-column:1;grid-row:2}.toolbar select:nth-of-type(2){grid-column:2;grid-row:2}.toolbar select{font-size:11px;padding:10px 7px}.donut-layout{grid-template-columns:104px minmax(0,1fr);gap:10px}.donut-chart{width:104px;height:104px}.donut-chart:after{inset:21px}.shelf-year-panel{padding:12px 9px}.shelf-books{gap:2px}.shelf-spine span{font-size:7px}.update-toast{left:8px;right:8px;gap:7px;padding:10px}.update-toast-button{padding:8px}}
