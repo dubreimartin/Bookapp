@@ -55,6 +55,129 @@ async function replaceBooks(books) {
 }
 
 
+function coverForIsbn(isbn) { return isbn ? 'https://covers.openlibrary.org/b/isbn/' + isbn + '-L.jpg?default=false' : ''; }
+const metadata2025 = {
+  "La femme de ménage": {
+    "pages": 416,
+    "isbn": "9782290430767"
+  },
+  "Les Secrets de la femme de ménage": {
+    "pages": 416,
+    "isbn": "9782290430774"
+  },
+  "La Femme de ménage voit tout": {
+    "pages": 448,
+    "isbn": "9782290415634"
+  },
+  "Mamie Luger": {
+    "pages": 384,
+    "isbn": "9782253241485"
+  },
+  "Eragon": {
+    "pages": 698,
+    "isbn": "9791036313691"
+  },
+  "The Eldest": {
+    "pages": 816,
+    "isbn": "9791036313714"
+  },
+  "The Fork, the Witch, and the Worm": {
+    "pages": 320,
+    "isbn": "9791036333163"
+  },
+  "Murtagh": {
+    "pages": 732,
+    "isbn": "9791036362842"
+  },
+  "Because of Miss Bridgerton": {
+    "pages": 384,
+    "isbn": "9780062388148"
+  },
+  "First Comes Scandal": {
+    "pages": 384,
+    "isbn": "9780062956163"
+  },
+  "Couper la douleur": {
+    "pages": 224,
+    "isbn": "9782501180351"
+  },
+  "The Viscount Who Loved Me": {
+    "pages": 384,
+    "isbn": "9780749936587"
+  },
+  "To Sir Phillip, With Love": {
+    "isbn": "9780063140639"
+  },
+  "When He Was Wicked": {
+    "isbn": "9780063140646"
+  },
+  "Romancing Mister Bridgerton": {
+    "pages": 447,
+    "isbn": "9780063141247"
+  },
+  "La Boîte à magie": {
+    "pages": 652,
+    "isbn": "9782330165475"
+  },
+  "Le Culte": {
+    "pages": 805
+  },
+  "Mirage": {
+    "pages": 632,
+    "isbn": "9782330206475"
+  },
+  "Éclore": {
+    "pages": 296,
+    "isbn": "9782203243897"
+  },
+  "Alyte": {
+    "pages": 304,
+    "isbn": "9782383871026"
+  },
+  "Pink Diary — Tome 1": {
+    "pages": 190,
+    "isbn": "9782756000688"
+  }
+};
+const metadata2026 = {
+  "La collision": {
+    "isbn": "9782073101228"
+  },
+  "A Closed and Common Orbit": {
+    "isbn": "9791036001260"
+  },
+  "Douleurs fantômes": {
+    "isbn": "9782226461292"
+  },
+  "Les gens heureux lisent et boivent du café": {
+    "isbn": "9782266300872"
+  },
+  "The Cruel Prince": {
+    "isbn": "9781471407277"
+  },
+  "The Wicked King": {
+    "isbn": "9781471407352"
+  },
+  "The Queen of Nothing": {
+    "isbn": "9781471407581"
+  },
+  "A Court of Thorns and Roses": {
+    "isbn": "9781635575569"
+  },
+  "A Court of Mist and Fury": {
+    "isbn": "9781635575576"
+  },
+  "A Court of Frost and Starlight": {
+    "isbn": "9781635575613"
+  },
+  "A Court of Silver Flames": {
+    "isbn": "9781635577990"
+  },
+  "A Court of Splintered Harmony": {
+    "isbn": "9781037200076"
+  }
+};
+
 const initialBooks = [
   ["La collision","Paul Gasnier",176,"Littérature française","lu","2025-12-01","2026-01-15"],
   ["Tout le bleu du ciel","Mélissa Da Costa",840,"Littérature française","lu","2026-01-01","2026-01-15"],
@@ -92,7 +215,7 @@ const initialBooks = [
   ["Beasts of the Briar — Tome 7","Elizabeth Helen",510,"Romantasy","en_cours","2026-12-01",""]
 ].map(([title,author,pages,genre,status,started_on,finished_on],i)=>({
   id:'reading-2026-'+String(i+1).padStart(2,'0'), title, author, pages, genre, status,
-  rating:null, started_on, finished_on, cover_url:'',
+  rating:null, started_on, finished_on, isbn:metadata2026[title]?.isbn || '', cover_url:coverForIsbn(metadata2026[title]?.isbn),
   notes:'Ajouté depuis ton carnet de lectures 2026.'
 }));
 
@@ -105,8 +228,8 @@ const booksDecember2026 = [
 ];
 
 const historicalBooks = books2025.map(([title,author,genre,status,started_on,finished_on,notes],i)=>({
- id:'reading-2025-'+String(i+1).padStart(2,'0'), title, author, pages:null, genre, status,
- rating:null, started_on, finished_on, cover_url:'', notes, updated_at:'2025-12-31T12:00:00.000Z'
+ id:'reading-2025-'+String(i+1).padStart(2,'0'), title, author, pages:metadata2025[title]?.pages ?? null, isbn:metadata2025[title]?.isbn || '', genre, status,
+ rating:null, started_on, finished_on, cover_url:coverForIsbn(metadata2025[title]?.isbn), notes, updated_at:'2025-12-31T12:00:00.000Z'
 }));
 
 function App() {
@@ -121,7 +244,7 @@ function App() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
 
-  function emptyBook(){ return { title:'', author:'', pages:'', genre:'', status:'a_lire', rating:'', started_on:'', finished_on:'', cover_url:'', notes:'' }; }
+  function emptyBook(){ return { title:'', author:'', isbn:'', pages:'', genre:'', status:'a_lire', rating:'', started_on:'', finished_on:'', cover_url:'', notes:'' }; }
   async function refresh() {
     try {
       let saved = await getBooks();
@@ -159,7 +282,7 @@ function App() {
 
   async function saveBook(e) {
     e.preventDefault(); setSaving(true); setNotice('');
-    const payload = {...form, pages:form.pages === '' ? null : Number(form.pages), rating:form.rating === '' ? null : Number(form.rating), id:editing?.id || crypto.randomUUID(), updated_at:new Date().toISOString()};
+    const payload = {...form, cover_url:form.cover_url || coverForIsbn(form.isbn), pages:form.pages === '' ? null : Number(form.pages), rating:form.rating === '' ? null : Number(form.rating), id:editing?.id || crypto.randomUUID(), updated_at:new Date().toISOString()};
     try {
       await putBook(payload);
       await refresh();
@@ -204,11 +327,11 @@ function App() {
       {loading ? <div className="empty-state">Ouverture de ton carnet…</div> : tab==='bibliotheque' ? <>
         <section className="stats-strip"><div><strong>{books.length}</strong><span>livres</span></div><div><strong>{pagesRead.toLocaleString('fr-FR')}</strong><span>pages lues</span></div><div><strong>{average}{average!=='—'?' / 5':''}</strong><span>note moyenne</span></div></section>
         <div className="toolbar"><div className="searchbox"><span>⌕</span><input aria-label="Rechercher" placeholder="Titre, auteur…" value={search} onChange={e=>setSearch(e.target.value)}/></div><select aria-label="Filtrer les livres" value={filter} onChange={e=>setFilter(e.target.value)}><option value="tous">Tous</option><option value="lu">Lus</option><option value="en_cours">En cours</option><option value="abandonne">Abandonnés</option><option value="a_lire">À lire</option></select></div>
-        {filtered.length ? <div className="book-list">{filtered.map(book=><article className="book-row" key={book.id} onClick={()=>openEdit(book)}><div className="cover">{book.cover_url ? <img src={book.cover_url} alt=""/> : <div className="cover-placeholder"><span>{book.title?.slice(0,1).toUpperCase()}</span></div>}</div><div className="book-info"><h2>{book.title}</h2><p>{book.author}</p><div className="book-meta"><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span><i>·</i><span>{book.status==='lu'?'Lu':book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':book.status==='lu'?'Lu':'À lire'}</span></div></div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div></article>)}</div> : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
+        {filtered.length ? <div className="book-list">{filtered.map(book=><article className="book-row" key={book.id} onClick={()=>openEdit(book)}><div className="cover">{(book.cover_url || coverForIsbn(book.isbn)) ? <img src={book.cover_url || coverForIsbn(book.isbn)} alt=""/> : <div className="cover-placeholder"><span>{book.title?.slice(0,1).toUpperCase()}</span></div>}</div><div className="book-info"><h2>{book.title}</h2><p>{book.author}</p><div className="book-meta"><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span><i>·</i><span>{book.status==='lu'?'Lu':book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':book.status==='lu'?'Lu':'À lire'}</span></div></div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div></article>)}</div> : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
       </> : tab==='statistiques' ? <section className="dashboard"><div className="metric-grid"><div className="metric-card"><span>Livres terminés</span><strong>{finished.length}</strong><small>depuis le début</small></div><div className="metric-card"><span>Pages lues</span><strong>{pagesRead.toLocaleString('fr-FR')}</strong><small>au total</small></div><div className="metric-card"><span>En cours</span><strong>{books.filter(b=>b.status==='en_cours').length}</strong><small>livres ouverts</small></div><div className="metric-card"><span>Note moyenne</span><strong>{average}{average!=='—'?' / 5':''}</strong><small>sur tes livres notés</small></div></div><div className="panel"><div className="panel-heading"><h2>Lectures terminées</h2><span>{new Date().getFullYear()}</span></div>{Array.from({length:12},(_,i)=>{const count=finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===i).length;const max=Math.max(1,...Array.from({length:12},(_,j)=>finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===j).length));return <div className="bar-row" key={i}><span>{new Intl.DateTimeFormat('fr-FR',{month:'short'}).format(new Date(2026,i,1))}</span><div className="bar-track"><div className="bar-fill" style={{width:(count?Math.max(4,count/max*100):0)+'%'}}/></div><b>{count}</b></div>})}{!finished.some(b=>b.finished_on) && <p className="muted tiny">Ajoute des dates de fin pour voir tes lectures par mois.</p>}</div></section> : <section className="panel profile-panel"><div className="profile-avatar">L.</div><h2>Ton carnet de lecture</h2><p className="muted">Tes données restent dans le stockage de ce navigateur, sur cet appareil.</p><div className="profile-line"><span>Livres enregistrés</span><strong>{books.length}</strong></div><div className="profile-line"><span>Mode de stockage</span><strong>Local · hors ligne</strong></div><div className="profile-line"><span>Sauvegarde</span><strong>Fichier JSON</strong></div><button className="primary full" onClick={exportBackup}>Exporter ma sauvegarde</button><label className="secondary full import-label">Importer une sauvegarde<input type="file" accept="application/json,.json" onChange={importBackup}/></label><p className="tiny muted">Pense à exporter régulièrement ton carnet. Une sauvegarde peut être réimportée sur un autre appareil.</p></section>}
     </main>
     <nav className="bottom-nav" aria-label="Navigation principale"><button className={tab==='bibliotheque'?'active':''} onClick={()=>setTab('bibliotheque')}><span>▤</span><small>Bibliothèque</small></button><button className={tab==='statistiques'?'active':''} onClick={()=>setTab('statistiques')}><span>▥</span><small>Statistiques</small></button><button className={tab==='profil'?'active':''} onClick={()=>setTab('profil')}><span>○</span><small>Mon espace</small></button></nav>
-    {showForm && <div className="modal-backdrop" onClick={()=>setShowForm(false)}><section className="book-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{editing?'MODIFIER':'NOUVEAU LIVRE'}</p><h2>{editing?'Modifier le livre':'Ajouter un livre'}</h2></div><button className="icon-button" onClick={()=>setShowForm(false)} aria-label="Fermer">×</button></div><form onSubmit={saveBook} className="book-form"><label>Titre<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Titre du livre"/></label><label>Auteur<input value={form.author} onChange={e=>setForm({...form,author:e.target.value})} placeholder="Nom de l’auteur"/></label><div className="form-grid"><label>Nombre de pages<input type="number" min="0" value={form.pages} onChange={e=>setForm({...form,pages:e.target.value})} placeholder="Ex. 420"/></label><label>Genre<input value={form.genre||''} onChange={e=>setForm({...form,genre:e.target.value})} placeholder="Fantasy, roman…"/></label></div><div className="form-grid"><label>Statut<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="a_lire">À lire</option><option value="en_cours">En cours</option><option value="lu">Lu</option></select></label><label>Note / 5<select value={form.rating??''} onChange={e=>setForm({...form,rating:e.target.value})}><option value="">Pas de note</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} / 5</option>)}</select></label></div><div className="form-grid"><label>Commencé le<input type="date" value={form.started_on||''} onChange={e=>setForm({...form,started_on:e.target.value})}/></label><label>Terminé le<input type="date" value={form.finished_on||''} onChange={e=>setForm({...form,finished_on:e.target.value})}/></label></div><label>Couverture (URL, facultatif)<input type="url" value={form.cover_url||''} onChange={e=>setForm({...form,cover_url:e.target.value})} placeholder="https://…"/></label><label>Impressions / notes<textarea rows="3" value={form.notes||''} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Ce que tu as pensé de ce livre…"/></label><div className="modal-actions">{editing && <button type="button" className="danger-link" onClick={()=>deleteBook(editing)}>Supprimer</button>}<button type="button" className="secondary" onClick={()=>setShowForm(false)}>Annuler</button><button className="primary" type="submit" disabled={saving}>{saving?'Enregistrement…':'Enregistrer'}</button></div></form></section></div>}
+    {showForm && <div className="modal-backdrop" onClick={()=>setShowForm(false)}><section className="book-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{editing?'MODIFIER':'NOUVEAU LIVRE'}</p><h2>{editing?'Modifier le livre':'Ajouter un livre'}</h2></div><button className="icon-button" onClick={()=>setShowForm(false)} aria-label="Fermer">×</button></div><form onSubmit={saveBook} className="book-form"><label>Titre<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Titre du livre"/></label><label>Auteur<input value={form.author} onChange={e=>setForm({...form,author:e.target.value})} placeholder="Nom de l’auteur"/></label><div className="form-grid"><label>ISBN<input value={form.isbn||''} onChange={e=>setForm({...form,isbn:e.target.value.replace(/[^0-9Xx]/g,'')})} placeholder="978…" inputMode="numeric"/></label><label>Nombre de pages<input type="number" min="0" value={form.pages} onChange={e=>setForm({...form,pages:e.target.value})} placeholder="Ex. 420"/></label><label>Genre<input value={form.genre||''} onChange={e=>setForm({...form,genre:e.target.value})} placeholder="Fantasy, roman…"/></label></div><div className="form-grid"><label>Statut<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="a_lire">À lire</option><option value="en_cours">En cours</option><option value="lu">Lu</option></select></label><label>Note / 5<select value={form.rating??''} onChange={e=>setForm({...form,rating:e.target.value})}><option value="">Pas de note</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} / 5</option>)}</select></label></div><div className="form-grid"><label>Commencé le<input type="date" value={form.started_on||''} onChange={e=>setForm({...form,started_on:e.target.value})}/></label><label>Terminé le<input type="date" value={form.finished_on||''} onChange={e=>setForm({...form,finished_on:e.target.value})}/></label></div><label>Couverture (URL, facultatif)<input type="url" value={form.cover_url||''} onChange={e=>setForm({...form,cover_url:e.target.value})} placeholder="https://…"/></label><label>Impressions / notes<textarea rows="3" value={form.notes||''} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Ce que tu as pensé de ce livre…"/></label><div className="modal-actions">{editing && <button type="button" className="danger-link" onClick={()=>deleteBook(editing)}>Supprimer</button>}<button type="button" className="secondary" onClick={()=>setShowForm(false)}>Annuler</button><button className="primary" type="submit" disabled={saving}>{saving?'Enregistrement…':'Enregistrer'}</button></div></form></section></div>}
   </div>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
