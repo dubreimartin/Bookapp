@@ -941,7 +941,6 @@ function App() {
     list.forEach(book=>{const genre=(book.genre||'Non renseigné').trim();counts[genre]=(counts[genre]||0)+1;});
     return {year,total:list.length,items:Object.entries(counts).sort((a,b)=>b[1]-a[1])};
   });
-  const shelfBooks = finished.filter(book=>book.finished_on && Number(book.finished_on.slice(0,4))===Number(shelfYear)).sort((a,b)=>(a.finished_on||'').localeCompare(b.finished_on||'') || a.title.localeCompare(b.title,'fr'));
   const monthlyChartData=[2025,2026].map(year=>({year,values:Array.from({length:12},(_,month)=>finished.filter(book=>book.finished_on&&Number(book.finished_on.slice(0,4))===year&&Number(book.finished_on.slice(5,7))===month+1).length)}));
   const monthlyChartMax=Math.max(1,...monthlyChartData.flatMap(item=>item.values));
   const shelfBooksByYear=year=>finished.filter(book=>book.finished_on&&Number(book.finished_on.slice(0,4))===year).sort((a,b)=>(a.finished_on||'').localeCompare(b.finished_on||'')||a.title.localeCompare(b.title,'fr'));
@@ -997,7 +996,7 @@ function App() {
     const levels=[];for(let i=0;i<list.length;i+=14)levels.push(list.slice(i,i+14));
     return <section className="shelf-year-panel" key={year}><div className="shelf-year-heading"><div><span className="shelf-year-kicker">COLLECTION</span><h2>{year}</h2></div><strong>{list.length} livre{list.length>1?'s':''}</strong></div>
       <div className="shelf-scene">{levels.length?levels.map((layer,level)=><div className="shelf-level" key={level}><div className="shelf-books">{layer.map(book=>{
-        const visual=genreVisual(book.genre),kind=(book.genre||'').toLocaleLowerCase('fr'),manga=/manga/.test(kind),comic=/bd|bande dessin|roman graphique|comic/.test(kind),height=manga?94:comic?112:138,width=Math.max(manga?10:comic?9:15,Math.min(43,Number(book.pages||180)*(manga?.064:comic?.052:.058)));
+        const visual=genreVisual(book.genre),kind=(book.genre||'').toLocaleLowerCase('fr'),manga=/manga/.test(kind),comic=/bd|bande dessin|roman graphique|comic/.test(kind),height=manga?94:comic?112:138,width=Math.max(manga?10:comic?9:15,Math.min(43,Number(book.pages||180)*(manga ? 0.064 : comic ? 0.052 : 0.058)));
         return <button type="button" key={book.id} className={`shelf-spine ${manga?'spine-manga':comic?'spine-comic':'spine-novel'}`} style={{height:height+'px',width:width+'px',background:visual.color}} onClick={()=>openEdit(book)} title={book.title+' · '+(book.genre||'Genre non renseigné')+' · '+(book.pages||'?')+' pages'}><span>{book.title}</span><small>{visual.icon}</small></button>;
       })}</div><div className="shelf-board"/></div>):<p className="shelf-empty">Aucune lecture terminée en {year}.</p>}</div>
       <div className="shelf-year-foot"><span>{list.reduce((sum,book)=>sum+Number(book.pages||0),0).toLocaleString('fr-FR')} pages lues</span><span>Cliquer sur un livre pour le modifier</span></div></section>;
