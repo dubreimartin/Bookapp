@@ -1,19 +1,63 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createClient } from '@supabase/supabase-js';
 import './style.css';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+const DB_NAME = 'lectures-carnet';
+const STORE = 'books';
+
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+async function getBooks() {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction(STORE, 'readonly').objectStore(STORE).getAll();
+    request.onsuccess = () => resolve(request.result.sort((a,b) => (b.updated_at || '').localeCompare(a.updated_at || '')));
+    request.onerror = () => reject(request.error);
+  });
+}
+async function putBook(book) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).put(book);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function removeBook(id) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function replaceBooks(books) {
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    store.clear();
+    books.forEach(book => store.put(book));
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
 
 function App() {
-  const [session, setSession] = useState(null);
   const [books, setBooks] = useState([]);
   const [tab, setTab] = useState('bibliotheque');
-  const [loading, setLoading] = useState(Boolean(supabase));
-  const [email, setEmail] = useState('');
-  const [authMessage, setAuthMessage] = useState('');
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('tous');
   const [showForm, setShowForm] = useState(false);
@@ -23,26 +67,12 @@ function App() {
   const [notice, setNotice] = useState('');
 
   function emptyBook(){ return { title:'', author:'', pages:'', genre:'', status:'a_lire', rating:'', started_on:'', finished_on:'', cover_url:'', notes:'' }; }
-
-  useEffect(() => {
-    if (!supabase) { setBooks([]); setLoading(false); return; }
-    supabase.auth.getSession().then(({data}) => setSession(data.session));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
-    return () => listener.subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (!supabase || !session) return;
-    let active = true;
-    setLoading(true);
-    supabase.from('books').select('*').order('created_at', {ascending:false}).then(({data,error}) => {
-      if (!active) return;
-      if (error) setNotice('Impossible de charger la bibliothèque.');
-      else setBooks(data || []);
-      setLoading(false);
-    });
-    return () => { active = false; };
-  }, [session]);
+  async function refresh() {
+    try { setBooks(await getBooks()); }
+    catch (error) { setNotice('Le stockage local est indisponible sur ce navigateur.'); }
+    finally { setLoading(false); }
+  }
+  useEffect(() => { refresh(); }, []);
 
   const filtered = useMemo(() => books.filter(b => {
     const matches = (b.title+' '+b.author+' '+(b.genre||'')).toLowerCase().includes(search.toLowerCase());
@@ -51,62 +81,61 @@ function App() {
 
   const finished = books.filter(b => b.status === 'lu');
   const pagesRead = finished.reduce((sum,b) => sum + Number(b.pages || 0), 0);
-  const average = finished.filter(b => b.rating).length
-    ? (finished.reduce((sum,b) => sum + Number(b.rating || 0),0) / finished.filter(b => b.rating).length).toFixed(1) : '—';
-
-  async function signIn(e) {
-    e.preventDefault(); setAuthMessage('');
-    if (!supabase) return;
-    const {error} = await supabase.auth.signInWithOtp({ email, options:{ emailRedirectTo:window.location.origin } });
-    setAuthMessage(error ? error.message : 'Un lien de connexion vient de t’être envoyé par e-mail.');
-  }
-  async function signOut(){ await supabase?.auth.signOut(); setBooks([]); }
+  const rated = finished.filter(b => b.rating);
+  const average = rated.length ? (rated.reduce((sum,b) => sum + Number(b.rating || 0),0) / rated.length).toFixed(1) : '—';
 
   function openAdd(){ setEditing(null); setForm(emptyBook()); setShowForm(true); }
   function openEdit(book){ setEditing(book); setForm({...book, pages:book.pages ?? '', rating:book.rating ?? ''}); setShowForm(true); }
 
   async function saveBook(e) {
     e.preventDefault(); setSaving(true); setNotice('');
-    const payload = {...form, pages:form.pages === '' ? null : Number(form.pages), rating:form.rating === '' ? null : Number(form.rating), user_id:session?.user?.id};
-    if (!supabase) {
-      if (editing) setBooks(prev => prev.map(b => b.id === editing.id ? {...payload,id:editing.id} : b));
-      else setBooks(prev => [{...payload,id:crypto.randomUUID()}, ...prev]);
-      setNotice('Livre enregistré dans cette démonstration. Configure la base en ligne pour conserver tes données.');
-    } else {
-      const query = editing
-        ? supabase.from('books').update(payload).eq('id',editing.id).select().single()
-        : supabase.from('books').insert(payload).select().single();
-      const {data,error} = await query;
-      if (error) setNotice('Enregistrement impossible : '+error.message);
-      else { setBooks(prev => editing ? prev.map(b => b.id === editing.id ? data : b) : [data,...prev]); setShowForm(false); }
-    }
-    setSaving(false);
-    if (!supabase) setShowForm(false);
+    const payload = {...form, pages:form.pages === '' ? null : Number(form.pages), rating:form.rating === '' ? null : Number(form.rating), id:editing?.id || crypto.randomUUID(), updated_at:new Date().toISOString()};
+    try {
+      await putBook(payload);
+      await refresh();
+      setShowForm(false);
+      setNotice('Livre enregistré sur cet appareil.');
+    } catch (error) { setNotice('Impossible d’enregistrer ce livre. Vérifie l’espace disponible sur ton téléphone.'); }
+    finally { setSaving(false); }
   }
   async function deleteBook(book) {
     if (!window.confirm('Supprimer ce livre de ta bibliothèque ?')) return;
-    if (supabase) {
-      const {error} = await supabase.from('books').delete().eq('id',book.id);
-      if (error) { setNotice('Suppression impossible.'); return; }
-    }
-    setBooks(prev => prev.filter(b => b.id !== book.id));
+    try { await removeBook(book.id); await refresh(); setShowForm(false); }
+    catch (error) { setNotice('Impossible de supprimer ce livre.'); }
+  }
+  async function exportBackup() {
+    const data = { format:'lectures-backup', version:1, exported_at:new Date().toISOString(), books:await getBooks() };
+    const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'mon-carnet-de-lecture.json'; link.click();
+    URL.revokeObjectURL(url);
+    setNotice('Sauvegarde exportée. Conserve le fichier dans tes fichiers ou iCloud Drive.');
+  }
+  async function importBackup(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (data.format !== 'lectures-backup' || !Array.isArray(data.books)) throw new Error('invalid');
+      if (!window.confirm('Importer cette sauvegarde et remplacer la bibliothèque actuelle ?')) return;
+      await replaceBooks(data.books);
+      await refresh();
+      setNotice('Sauvegarde importée avec succès.');
+    } catch (error) { setNotice('Fichier invalide : cette sauvegarde ne peut pas être importée.'); }
+    finally { event.target.value = ''; }
   }
 
-  if (!supabase) return <main className="auth-page"><div className="auth-card"><div className="brand-mark">L.</div><p className="eyebrow">CONFIGURATION EN COURS</p><h1>Ton carnet arrive bientôt.</h1><p className="muted">La connexion sécurisée et la base de données ne sont pas encore configurées. Aucun livre personnel n’est affiché ni enregistré pour le moment.</p><p className="tiny muted">Cette application sera accessible avec ton lien personnel une fois la configuration terminée.</p></div></main>;
-
-  if (supabase && !session) return <main className="auth-page"><div className="auth-card"><div className="brand-mark">L.</div><p className="eyebrow">TON ESPACE PERSONNEL</p><h1>Retrouve le fil<br/>de tes lectures.</h1><p className="muted">Un carnet simple et privé pour garder une trace de chaque livre.</p><form onSubmit={signIn} className="auth-form"><label htmlFor="email">Adresse e-mail</label><input id="email" type="email" required placeholder="toi@exemple.fr" value={email} onChange={e=>setEmail(e.target.value)}/><button className="primary full" type="submit">Recevoir mon lien de connexion</button></form>{authMessage && <p className="feedback">{authMessage}</p>}<p className="tiny muted">Connexion privée par lien e-mail. Aucun mot de passe à retenir.</p></div></main>;
-
   return <div className="app-shell">
-    <header className="topbar"><a className="wordmark" href="#" onClick={e=>{e.preventDefault();setTab('bibliotheque')}}><span className="brand-mark small">L.</span><span>lectures</span></a><div className="top-actions"><span className="privacy"><span className="privacy-dot"/> privé</span>{session && <button className="icon-button" onClick={signOut} aria-label="Se déconnecter" title="Se déconnecter">↗</button>}</div></header>
+    <header className="topbar"><a className="wordmark" href="#" onClick={e=>{e.preventDefault();setTab('bibliotheque')}}><span className="brand-mark small">L.</span><span>lectures</span></a><div className="top-actions"><span className="privacy"><span className="privacy-dot"/> stocké sur cet iPhone</span></div></header>
     <main className="main-content">
-      <section className="welcome"><div><p className="eyebrow">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(new Date()).toUpperCase()}</p><h1>{tab==='bibliotheque'?'Ma bibliothèque':tab==='statistiques'?'Mes statistiques':'Mon espace'}</h1><p className="muted">{tab==='bibliotheque'?'Tous tes livres, au même endroit.':tab==='statistiques'?'Un aperçu de ton année de lecture.':'Tes préférences et ton espace personnel.'}</p></div>{tab==='bibliotheque' && <button className="primary add-top" onClick={openAdd}><span>＋</span> Ajouter</button>}</section>
-
+      <section className="welcome"><div><p className="eyebrow">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(new Date()).toUpperCase()}</p><h1>{tab==='bibliotheque'?'Ma bibliothèque':tab==='statistiques'?'Mes statistiques':'Mon espace'}</h1><p className="muted">{tab==='bibliotheque'?'Tous tes livres, au même endroit.':tab==='statistiques'?'Un aperçu de ton année de lecture.':'Tes préférences et tes sauvegardes.'}</p></div>{tab==='bibliotheque' && <button className="primary add-top" onClick={openAdd}><span>＋</span> Ajouter</button>}</section>
       {notice && <div className="notice" role="status">{notice}<button onClick={()=>setNotice('')}>×</button></div>}
-      {loading ? <div className="empty-state">Chargement de ta bibliothèque…</div> : tab==='bibliotheque' ? <>
+      {loading ? <div className="empty-state">Ouverture de ton carnet…</div> : tab==='bibliotheque' ? <>
         <section className="stats-strip"><div><strong>{books.length}</strong><span>livres</span></div><div><strong>{pagesRead.toLocaleString('fr-FR')}</strong><span>pages lues</span></div><div><strong>{average}{average!=='—'?' / 5':''}</strong><span>note moyenne</span></div></section>
         <div className="toolbar"><div className="searchbox"><span>⌕</span><input aria-label="Rechercher" placeholder="Titre, auteur…" value={search} onChange={e=>setSearch(e.target.value)}/></div><select aria-label="Filtrer les livres" value={filter} onChange={e=>setFilter(e.target.value)}><option value="tous">Tous</option><option value="lu">Lus</option><option value="en_cours">En cours</option><option value="a_lire">À lire</option></select></div>
         {filtered.length ? <div className="book-list">{filtered.map(book=><article className="book-row" key={book.id} onClick={()=>openEdit(book)}><div className="cover">{book.cover_url ? <img src={book.cover_url} alt=""/> : <div className="cover-placeholder"><span>{book.title?.slice(0,1).toUpperCase()}</span></div>}</div><div className="book-info"><h2>{book.title}</h2><p>{book.author}</p><div className="book-meta"><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span><i>·</i><span>{book.status==='lu'?'Lu':book.status==='en_cours'?'En cours':'À lire'}</span></div></div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div></article>)}</div> : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
-      </> : tab==='statistiques' ? <section className="dashboard"><div className="metric-grid"><div className="metric-card"><span>Livres terminés</span><strong>{finished.length}</strong><small>depuis le début</small></div><div className="metric-card"><span>Pages lues</span><strong>{pagesRead.toLocaleString('fr-FR')}</strong><small>au total</small></div><div className="metric-card"><span>En cours</span><strong>{books.filter(b=>b.status==='en_cours').length}</strong><small>livres ouverts</small></div><div className="metric-card"><span>Note moyenne</span><strong>{average}{average!=='—'?' / 5':''}</strong><small>sur tes livres notés</small></div></div><div className="panel"><div className="panel-heading"><h2>Lectures terminées</h2><span>{new Date().getFullYear()}</span></div>{Array.from({length:12},(_,i)=>{const month=i;const count=finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===month).length;return <div className="bar-row" key={month}><span>{new Intl.DateTimeFormat('fr-FR',{month:'short'}).format(new Date(2026,month,1))}</span><div className="bar-track"><div className="bar-fill" style={{width:(count?Math.max(4,count/Math.max(1,...Array.from({length:12},(_,j)=>finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===j).length))*100):0)+'%'}}/></div><b>{count}</b></div>})}{!finished.some(b=>b.finished_on) && <p className="muted tiny">Ajoute des dates de fin pour voir tes lectures par mois.</p>}</div></section> : <section className="panel profile-panel"><div className="profile-avatar">L.</div><h2>Ton carnet de lecture</h2><p className="muted">Un espace personnel, rien qu’à toi.</p>{session && <p className="account-email">{session.user.email}</p>}<div className="profile-line"><span>Livres enregistrés</span><strong>{books.length}</strong></div><div className="profile-line"><span>Stockage</span><strong>{supabase?'En ligne':'Démonstration'}</strong></div>{session && <button className="secondary full" onClick={signOut}>Se déconnecter</button>}</section>}
+      </> : tab==='statistiques' ? <section className="dashboard"><div className="metric-grid"><div className="metric-card"><span>Livres terminés</span><strong>{finished.length}</strong><small>depuis le début</small></div><div className="metric-card"><span>Pages lues</span><strong>{pagesRead.toLocaleString('fr-FR')}</strong><small>au total</small></div><div className="metric-card"><span>En cours</span><strong>{books.filter(b=>b.status==='en_cours').length}</strong><small>livres ouverts</small></div><div className="metric-card"><span>Note moyenne</span><strong>{average}{average!=='—'?' / 5':''}</strong><small>sur tes livres notés</small></div></div><div className="panel"><div className="panel-heading"><h2>Lectures terminées</h2><span>{new Date().getFullYear()}</span></div>{Array.from({length:12},(_,i)=>{const count=finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===i).length;const max=Math.max(1,...Array.from({length:12},(_,j)=>finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===j).length));return <div className="bar-row" key={i}><span>{new Intl.DateTimeFormat('fr-FR',{month:'short'}).format(new Date(2026,i,1))}</span><div className="bar-track"><div className="bar-fill" style={{width:(count?Math.max(4,count/max*100):0)+'%'}}/></div><b>{count}</b></div>})}{!finished.some(b=>b.finished_on) && <p className="muted tiny">Ajoute des dates de fin pour voir tes lectures par mois.</p>}</div></section> : <section className="panel profile-panel"><div className="profile-avatar">L.</div><h2>Ton carnet de lecture</h2><p className="muted">Tes données restent dans le stockage de ce navigateur, sur cet appareil.</p><div className="profile-line"><span>Livres enregistrés</span><strong>{books.length}</strong></div><div className="profile-line"><span>Mode de stockage</span><strong>Local · hors ligne</strong></div><div className="profile-line"><span>Sauvegarde</span><strong>Fichier JSON</strong></div><button className="primary full" onClick={exportBackup}>Exporter ma sauvegarde</button><label className="secondary full import-label">Importer une sauvegarde<input type="file" accept="application/json,.json" onChange={importBackup}/></label><p className="tiny muted">Pense à exporter régulièrement ton carnet. Une sauvegarde peut être réimportée sur un autre appareil.</p></section>}
     </main>
     <nav className="bottom-nav" aria-label="Navigation principale"><button className={tab==='bibliotheque'?'active':''} onClick={()=>setTab('bibliotheque')}><span>▤</span><small>Bibliothèque</small></button><button className={tab==='statistiques'?'active':''} onClick={()=>setTab('statistiques')}><span>▥</span><small>Statistiques</small></button><button className={tab==='profil'?'active':''} onClick={()=>setTab('profil')}><span>○</span><small>Mon espace</small></button></nav>
     {showForm && <div className="modal-backdrop" onClick={()=>setShowForm(false)}><section className="book-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{editing?'MODIFIER':'NOUVEAU LIVRE'}</p><h2>{editing?'Modifier le livre':'Ajouter un livre'}</h2></div><button className="icon-button" onClick={()=>setShowForm(false)} aria-label="Fermer">×</button></div><form onSubmit={saveBook} className="book-form"><label>Titre<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Titre du livre"/></label><label>Auteur<input value={form.author} onChange={e=>setForm({...form,author:e.target.value})} placeholder="Nom de l’auteur"/></label><div className="form-grid"><label>Nombre de pages<input type="number" min="0" value={form.pages} onChange={e=>setForm({...form,pages:e.target.value})} placeholder="Ex. 420"/></label><label>Genre<input value={form.genre||''} onChange={e=>setForm({...form,genre:e.target.value})} placeholder="Fantasy, roman…"/></label></div><div className="form-grid"><label>Statut<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="a_lire">À lire</option><option value="en_cours">En cours</option><option value="lu">Lu</option></select></label><label>Note / 5<select value={form.rating??''} onChange={e=>setForm({...form,rating:e.target.value})}><option value="">Pas de note</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} / 5</option>)}</select></label></div><div className="form-grid"><label>Commencé le<input type="date" value={form.started_on||''} onChange={e=>setForm({...form,started_on:e.target.value})}/></label><label>Terminé le<input type="date" value={form.finished_on||''} onChange={e=>setForm({...form,finished_on:e.target.value})}/></label></div><label>Couverture (URL, facultatif)<input type="url" value={form.cover_url||''} onChange={e=>setForm({...form,cover_url:e.target.value})} placeholder="https://…"/></label><label>Impressions / notes<textarea rows="3" value={form.notes||''} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Ce que tu as pensé de ce livre…"/></label><div className="modal-actions">{editing && <button type="button" className="danger-link" onClick={()=>deleteBook(editing)}>Supprimer</button>}<button type="button" className="secondary" onClick={()=>setShowForm(false)}>Annuler</button><button className="primary" type="submit" disabled={saving}>{saving?'Enregistrement…':'Enregistrer'}</button></div></form></section></div>}
