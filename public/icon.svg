@@ -1,10 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <rect width="512" height="512" rx="112" fill="#f8f8f5"/>
 <g fill="none" stroke="#171717" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
-<path d="M112 139 Q112 124 129 120 L365 82 Q383 79 395 92 L414 111 Q421 119 407 124 L158 169 Q143 172 131 162 L117 150 Q112 145 112 139Z"/>
-<path d="M130 121 L145 136 Q153 143 166 141 L411 98 M145 136 L145 157"/>
-<path d="M96 239 Q96 224 113 220 L365 178 Q383 175 395 188 L414 207 Q421 215 407 220 L142 269 Q127 272 115 262 L101 250 Q96 245 96 239Z"/>
-<path d="M114 221 L129 236 Q137 243 150 241 L411 194 M129 236 L129 257"/>
-<path d="M112 342 Q112 327 129 323 L365 281 Q383 278 395 291 L414 310 Q421 318 407 323 L158 372 Q143 375 131 365 L117 353 Q112 348 112 342Z"/>
-<path d="M130 324 L145 339 Q153 346 166 344 L411 297 M145 339 L145 360"/>
-</g></svg>
+<path d="M92 310 Q256 282 420 310 L420 354 Q256 328 92 354Z"/>
+<path d="M92 370 Q256 342 420 370 L420 414 Q256 388 92 414Z"/>
+<path d="M92 430 Q256 402 420 430 L420 474 Q256 448 92 474Z"/>
+<path d="M126 313 L126 347 M126 373 L126 407 M126 433 L126 467"/>
+<path d="M386 305 L386 349 M386 365 L386 409 M386 425 L386 469" stroke="#1020bb"/>
+</g>
+<g fill="#171717" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="152" letter-spacing="-13">
+<text x="88" y="245">B</text><text x="263" y="245">A</text>
+</g>
+<path d="M245 115 V250" stroke="#1020bb" stroke-width="10" stroke-linecap="round"/>
+</svg>
