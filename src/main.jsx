@@ -7,12 +7,6 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = SUPABASE_URL && SUPABASE_ANON_KEY ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-const demoBooks = [
-  { id:'d1', title:'Fourth Wing', author:'Rebecca Yarros', pages:608, genre:'Fantasy', status:'lu', rating:5, finished_on:'2026-01-18', cover_url:'', notes:'' },
-  { id:'d2', title:'Iron Flame', author:'Rebecca Yarros', pages:768, genre:'Fantasy', status:'lu', rating:4, finished_on:'2026-02-12', cover_url:'', notes:'' },
-  { id:'d3', title:'Beasts of the Briar', author:'Elizabeth Helen', pages:512, genre:'Romantasy', status:'en_cours', rating:null, finished_on:null, cover_url:'', notes:'' }
-];
-
 function App() {
   const [session, setSession] = useState(null);
   const [books, setBooks] = useState([]);
@@ -31,7 +25,7 @@ function App() {
   function emptyBook(){ return { title:'', author:'', pages:'', genre:'', status:'a_lire', rating:'', started_on:'', finished_on:'', cover_url:'', notes:'' }; }
 
   useEffect(() => {
-    if (!supabase) { setBooks(demoBooks); setLoading(false); return; }
+    if (!supabase) { setBooks([]); setLoading(false); return; }
     supabase.auth.getSession().then(({data}) => setSession(data.session));
     const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => listener.subscription.unsubscribe();
@@ -97,6 +91,8 @@ function App() {
     }
     setBooks(prev => prev.filter(b => b.id !== book.id));
   }
+
+  if (!supabase) return <main className="auth-page"><div className="auth-card"><div className="brand-mark">L.</div><p className="eyebrow">CONFIGURATION EN COURS</p><h1>Ton carnet arrive bientôt.</h1><p className="muted">La connexion sécurisée et la base de données ne sont pas encore configurées. Aucun livre personnel n’est affiché ni enregistré pour le moment.</p><p className="tiny muted">Cette application sera accessible avec ton lien personnel une fois la configuration terminée.</p></div></main>;
 
   if (supabase && !session) return <main className="auth-page"><div className="auth-card"><div className="brand-mark">L.</div><p className="eyebrow">TON ESPACE PERSONNEL</p><h1>Retrouve le fil<br/>de tes lectures.</h1><p className="muted">Un carnet simple et privé pour garder une trace de chaque livre.</p><form onSubmit={signIn} className="auth-form"><label htmlFor="email">Adresse e-mail</label><input id="email" type="email" required placeholder="toi@exemple.fr" value={email} onChange={e=>setEmail(e.target.value)}/><button className="primary full" type="submit">Recevoir mon lien de connexion</button></form>{authMessage && <p className="feedback">{authMessage}</p>}<p className="tiny muted">Connexion privée par lien e-mail. Aucun mot de passe à retenir.</p></div></main>;
 
