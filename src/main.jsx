@@ -337,21 +337,248 @@ const initialBooks = [
   ["Beasts of the Briar — Tome 6","Elizabeth Helen",479,"Romantasy","lu","2026-11-01","2026-11-15"],
   ["Beasts of the Briar — Tome 7","Elizabeth Helen",510,"Romantasy","en_cours","2026-12-01",""]
 ].map(([title,author,pages,genre,status,started_on,finished_on],i)=>({
-  id:'reading-2026-'+String(i+1).padStart(2,'0'), title, author, pages, genre, status,
+  id:'reading-2026-'+String(i+1).padStart(2,'0'), title, author, pages, genre, status, ...seriesMetadata[title],
   rating:null, started_on, finished_on, isbn:metadata2026[title]?.isbn || '', cover_url:coverForIsbn(metadata2026[title]?.isbn),
   notes:'Ajouté depuis ton carnet de lectures 2026.'
 }));
 
 
 const books2025 = [["La femme de ménage","Freida McFadden","Roman","lu","2025-01-06","2025-01-07","Facile à lire mais pas très intéressant — bon moment mais pas transcendant"],["Les Secrets de la femme de ménage","Freida McFadden","Roman","lu","2025-01-08","2025-01-09","Toujours agréable à lire"],["La Femme de ménage voit tout","Freida McFadden","Roman","lu","2025-01-10","2025-01-11","Trop répétitif"],["Mamie Luger","Benoît Philippon","Roman","lu","2025-02-01","2025-02-23","Génial, suspense, humour, mais scènes de sexe hardcore qui n'apportent rien à l'histoire"],["Eragon","Christopher Paolini","Roman","lu","2025-02-24","2025-03-24","J'adore"],["The Eldest","Christopher Paolini","Roman","lu","2025-03-25","2025-04-25","J'adore"],["Brisingr","Christopher Paolini","Roman","lu","2025-04-26","2025-05-26","J'adore"],["Inheritance","Christopher Paolini","Roman","lu","2025-05-26","2025-06-01","J'adore"],["The Fork, the Witch, and the Worm","Christopher Paolini","Roman","lu","2025-06-01","2025-06-01","J'ai bien aimé"],["Murtagh","Christopher Paolini","Roman","lu","2025-06-01","2025-06-01","Bof"],["Because of Miss Bridgerton","Julia Quinn","Roman","lu","2025-06-01","2025-06-01","Chiant"],["The Girl with the Make-Believe Husband","Julia Quinn","Roman","lu","2025-06-01","2025-06-01","Bof"],["The Other Miss Bridgerton","Julia Quinn","Roman","lu","2025-06-01","2025-06-01","Le meilleur des 4 bouquins"],["First Comes Scandal","Julia Quinn","Roman","lu","2025-06-19","2025-06-23","Bof"],["Couper la douleur","Lisa Dayan","Essai","lu","2025-06-20","2025-06-20","Intéressant"],["The Duke and I","Julia Quinn","Roman","lu","2025-06-24","2025-07-06","Cool ! Ça sauve les Bridgerton à mes yeux"],["The Viscount Who Loved Me","Julia Quinn","Roman","lu","2025-05-06","2025-07-11","J'ai bien aimé ! Cool que ce soit pas comme dans la série et que les personnages soient travaillés"],["An Offer from a Gentleman","Julia Quinn","Roman","lu","2025-07-13","2025-07-19","J'ai trop aimé !!"],["Romancing Mister Bridgerton","Julia Quinn","Roman","lu","2025-07-20","2025-08-06","J'ai adoré !!"],["Le Guerrier sans âme","Orpheelin","BD","lu","2025-07-26","2025-07-26","J'ai adoré"],["To Sir Phillip, With Love","Julia Quinn","Roman","lu","2025-08-06","2025-08-16","Le meilleur des Bridgerton"],["When He Was Wicked","Julia Quinn","Roman","lu","2025-08-17","2025-08-26",""],["It's in His Kiss","Julia Quinn","Roman","lu","2025-08-27","2025-09-02",""],["On the Way to the Wedding","Julia Quinn","Roman","lu","2025-09-03","2025-09-10",""],["Cyanure","Camilla Läckberg","Roman","lu","2025-09-10","2025-09-14","C'était nul"],["La Boîte à magie","Camilla Läckberg & Henrik Fexeus","Roman","lu","2025-10-01","2025-10-01","C'était super génial"],["Le Culte","Camilla Läckberg & Henrik Fexeus","Roman","lu","2025-10-01","2025-10-01","C'était super génial"],["Mirage","Camilla Läckberg & Henrik Fexeus","Roman","lu","2025-10-01","2025-10-01","C'était super génial"],["Mémoires sauvages","Maurice Trogoff","Roman","lu","2025-10-01","2025-10-01","Super génial, livré prêté par Didier, très dépaysant"],["Le Festin nu","William Burroughs","Roman","abandonne","2025-10-01","","Pas fini car trop décousu"],["Queen Charlotte","Julia Quinn","Roman","lu","2025-11-01","2025-11-01","J'ai adoré, le meilleur des Bridgerton à mon goût"],["Éclore","Aude Mermilliod","BD","lu","2025-11-01","2025-11-01","Trop bonne lecture, m'a fait beaucoup de bien"],["Alyte","Jérémie Moreau","BD","lu","2025-11-01","2025-11-01","Trop mignon et beau"],["Pink Diary — Tome 1","Jenny","Manga","lu","2025-12-17","2025-12-17","Ça fait du bien"],["Pink Diary — Tome 2","Jenny","Manga","lu","2025-12-18","2025-12-18","Ça fait du bien"],["Pink Diary — Tome 3","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 4","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 5","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 6","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 7","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"],["Pink Diary — Tome 8","Jenny","Manga","lu","2025-12-01","2025-12-01","Ça fait du bien"]];
+const seriesMetadata = {
+  "La femme de ménage": {
+    "series": "La femme de ménage",
+    "volume": "1"
+  },
+  "Les Secrets de la femme de ménage": {
+    "series": "La femme de ménage",
+    "volume": "2"
+  },
+  "La Femme de ménage voit tout": {
+    "series": "La femme de ménage",
+    "volume": "3"
+  },
+  "Eragon": {
+    "series": "L'Héritage",
+    "volume": "1"
+  },
+  "The Eldest": {
+    "series": "L'Héritage",
+    "volume": "2"
+  },
+  "Brisingr": {
+    "series": "L'Héritage",
+    "volume": "3"
+  },
+  "Inheritance": {
+    "series": "L'Héritage",
+    "volume": "4"
+  },
+  "The Fork, the Witch, and the Worm": {
+    "series": "L'Héritage — histoires annexes",
+    "volume": "1"
+  },
+  "Murtagh": {
+    "series": "L'Héritage",
+    "volume": "5"
+  },
+  "Because of Miss Bridgerton": {
+    "series": "A Bridgerton Prequel",
+    "volume": "1"
+  },
+  "The Girl with the Make-Believe Husband": {
+    "series": "A Bridgerton Prequel",
+    "volume": "2"
+  },
+  "The Other Miss Bridgerton": {
+    "series": "A Bridgerton Prequel",
+    "volume": "3"
+  },
+  "First Comes Scandal": {
+    "series": "A Bridgerton Prequel",
+    "volume": "4"
+  },
+  "The Duke and I": {
+    "series": "Les Chroniques de Bridgerton",
+    "volume": "1"
+  },
+  "The Viscount Who Loved Me": {
+    "series": "Les Chroniques de Bridgerton",
+    "volume": "2"
+  },
+  "An Offer from a Gentleman": {
+    "series": "Les Chroniques de Bridgerton",
+    "volume": "3"
+  },
+  "Romancing Mister Bridgerton": {
+    "series": "Les Chroniques de Bridgerton",
+    "volume": "4"
+  },
+  "To Sir Phillip, With Love": {
+    "series": "Les Chroniques de Bridgerton",
+    "volume": "5"
+  },
+  "When He Was Wicked": {
+    "series": "Les Chroniques de Bridgerton",
+    "volume": "6"
+  },
+  "It's in His Kiss": {
+    "series": "Les Chroniques de Bridgerton",
+    "volume": "7"
+  },
+  "On the Way to the Wedding": {
+    "series": "Les Chroniques de Bridgerton",
+    "volume": "8"
+  },
+  "Queen Charlotte": {
+    "series": "Les Chroniques de Bridgerton",
+    "volume": "Hors-série"
+  },
+  "La Boîte à magie": {
+    "series": "Mina Dabiri et Vincent Walder",
+    "volume": "1"
+  },
+  "Le Culte": {
+    "series": "Mina Dabiri et Vincent Walder",
+    "volume": "2"
+  },
+  "Mirage": {
+    "series": "Mina Dabiri et Vincent Walder",
+    "volume": "3"
+  },
+  "Pink Diary — Tome 1": {
+    "series": "Pink Diary",
+    "volume": "1"
+  },
+  "Pink Diary — Tome 2": {
+    "series": "Pink Diary",
+    "volume": "2"
+  },
+  "Pink Diary — Tome 3": {
+    "series": "Pink Diary",
+    "volume": "3"
+  },
+  "Pink Diary — Tome 4": {
+    "series": "Pink Diary",
+    "volume": "4"
+  },
+  "Pink Diary — Tome 5": {
+    "series": "Pink Diary",
+    "volume": "5"
+  },
+  "Pink Diary — Tome 6": {
+    "series": "Pink Diary",
+    "volume": "6"
+  },
+  "Pink Diary — Tome 7": {
+    "series": "Pink Diary",
+    "volume": "7"
+  },
+  "Pink Diary — Tome 8": {
+    "series": "Pink Diary",
+    "volume": "8"
+  },
+  "L'Espace d'un an": {
+    "series": "Les Voyageurs (Wayfarers)",
+    "volume": "1"
+  },
+  "A Closed and Common Orbit": {
+    "series": "Les Voyageurs (Wayfarers)",
+    "volume": "2"
+  },
+  "Fourth Wing": {
+    "series": "The Empyrean",
+    "volume": "1"
+  },
+  "Iron Flame": {
+    "series": "The Empyrean",
+    "volume": "2"
+  },
+  "Onyx Storm": {
+    "series": "The Empyrean",
+    "volume": "3"
+  },
+  "The Cruel Prince": {
+    "series": "The Folk of the Air",
+    "volume": "1"
+  },
+  "The Wicked King": {
+    "series": "The Folk of the Air",
+    "volume": "2"
+  },
+  "The Queen of Nothing": {
+    "series": "The Folk of the Air",
+    "volume": "3"
+  },
+  "A Court of Thorns and Roses": {
+    "series": "ACOTAR",
+    "volume": "1"
+  },
+  "A Court of Mist and Fury": {
+    "series": "ACOTAR",
+    "volume": "2"
+  },
+  "A Court of Wings and Ruin": {
+    "series": "ACOTAR",
+    "volume": "3"
+  },
+  "A Court of Frost and Starlight": {
+    "series": "ACOTAR",
+    "volume": "3.1"
+  },
+  "A Court of Silver Flames": {
+    "series": "ACOTAR",
+    "volume": "4"
+  },
+  "Beasts of the Briar — Tome 1": {
+    "series": "Beasts of the Briar",
+    "volume": "1"
+  },
+  "Beasts of the Briar — Tome 2": {
+    "series": "Beasts of the Briar",
+    "volume": "2"
+  },
+  "Beasts of the Briar — Tome 3": {
+    "series": "Beasts of the Briar",
+    "volume": "3"
+  },
+  "Beasts of the Briar — Tome 4": {
+    "series": "Beasts of the Briar",
+    "volume": "4"
+  },
+  "Beasts of the Briar — Tome 5": {
+    "series": "Beasts of the Briar",
+    "volume": "5"
+  },
+  "Beasts of the Briar — Tome 6": {
+    "series": "Beasts of the Briar",
+    "volume": "6"
+  },
+  "Beasts of the Briar — Tome 7": {
+    "series": "Beasts of the Briar",
+    "volume": "7"
+  },
+  "Mémoires d'outre-monde": {
+    "series": "Trilogie Narcisse",
+    "volume": "1"
+  },
+  "Terra Nullius": {
+    "series": "Trilogie Narcisse",
+    "volume": "2"
+  },
+  "Vents contraires": {
+    "series": "Trilogie Narcisse",
+    "volume": "3"
+  }
+};
+
 const booksDecember2026 = [
- {id:'reading-2026-bd-01',title:"Mémoires d'outre-monde",author:"Narcisse Pelletier — récit inspiré de son histoire",pages:64,genre:"BD",status:"lu",rating:null,started_on:"2026-12-15",finished_on:"2026-12-15",cover_url:"",isbn:"9782888906360",notes:"Tome 1 de la trilogie Narcisse. Date précise non indiquée : lecture située en décembre 2026."},
- {id:'reading-2026-bd-02',title:"Terra Nullius",author:"Narcisse Pelletier — récit inspiré de son histoire",pages:64,genre:"BD",status:"lu",rating:null,started_on:"2026-12-15",finished_on:"2026-12-15",cover_url:"",isbn:"9782888907275",notes:"Tome 2 de la trilogie Narcisse. Date précise non indiquée : lecture située en décembre 2026."},
- {id:'reading-2026-bd-03',title:"Vents contraires",author:"Narcisse Pelletier — récit inspiré de son histoire",pages:72,genre:"BD",status:"lu",rating:null,started_on:"2026-12-15",finished_on:"2026-12-15",cover_url:"",isbn:"9782888908074",notes:"Tome 3 de la trilogie Narcisse. Date précise non indiquée : lecture située en décembre 2026."}
+ {id:'reading-2026-bd-01',title:"Mémoires d'outre-monde",author:"Narcisse Pelletier — récit inspiré de son histoire",pages:64,genre:"BD",status:"lu",rating:null,started_on:"2026-12-15",finished_on:"2026-12-15",cover_url:"",isbn:"9782888906360",...seriesMetadata["Mémoires d'outre-monde"],notes:"Tome 1 de la trilogie Narcisse. Date précise non indiquée : lecture située en décembre 2026."},
+ {id:'reading-2026-bd-02',title:"Terra Nullius",author:"Narcisse Pelletier — récit inspiré de son histoire",pages:64,genre:"BD",status:"lu",rating:null,started_on:"2026-12-15",finished_on:"2026-12-15",cover_url:"",isbn:"9782888907275",...seriesMetadata["Terra Nullius"],notes:"Tome 2 de la trilogie Narcisse. Date précise non indiquée : lecture située en décembre 2026."},
+ {id:'reading-2026-bd-03',title:"Vents contraires",author:"Narcisse Pelletier — récit inspiré de son histoire",pages:72,genre:"BD",status:"lu",rating:null,started_on:"2026-12-15",finished_on:"2026-12-15",cover_url:"",isbn:"9782888908074",...seriesMetadata["Vents contraires"],notes:"Tome 3 de la trilogie Narcisse. Date précise non indiquée : lecture située en décembre 2026."}
 ];
 
 const historicalBooks = books2025.map(([title,author,genre,status,started_on,finished_on,notes],i)=>({
- id:'reading-2025-'+String(i+1).padStart(2,'0'), title, author, pages:metadata2025[title]?.pages ?? null, isbn:metadata2025[title]?.isbn || '', genre, status,
+ id:'reading-2025-'+String(i+1).padStart(2,'0'), title, author, pages:metadata2025[title]?.pages ?? null, isbn:metadata2025[title]?.isbn || '', genre, status, ...seriesMetadata[title],
  rating:null, started_on, finished_on, cover_url:coverForIsbn(metadata2025[title]?.isbn), notes, updated_at:'2025-12-31T12:00:00.000Z'
 }));
 
@@ -367,7 +594,7 @@ function App() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
 
-  function emptyBook(){ return { title:'', author:'', isbn:'', pages:'', genre:'', status:'a_lire', rating:'', started_on:'', finished_on:'', cover_url:'', notes:'' }; }
+  function emptyBook(){ return { title:'', author:'', series:'', volume:'', isbn:'', pages:'', genre:'', status:'a_lire', rating:'', started_on:'', finished_on:'', cover_url:'', notes:'' }; }
   async function refresh() {
     try {
       let saved = await getBooks();
@@ -380,7 +607,7 @@ function App() {
         for (const seed of seedBooks) {
           const existing = saved.find(book => book.id === seed.id);
           if (!existing) await putBook(seed);
-          else await putBook({...existing, ...seed, cover_url:existing.cover_url || seed.cover_url, rating:existing.rating ?? seed.rating});
+          else await putBook({...existing, ...seed, series:existing.series || seed.series || '', volume:existing.volume || seed.volume || '', cover_url:existing.cover_url || seed.cover_url, rating:existing.rating ?? seed.rating});
         }
       }
       saved = await getBooks();
@@ -391,7 +618,7 @@ function App() {
   useEffect(() => { refresh(); }, []);
 
   const filtered = useMemo(() => books.filter(b => {
-    const matches = (b.title+' '+b.author+' '+(b.genre||'')).toLowerCase().includes(search.toLowerCase());
+    const matches = (b.title+' '+b.author+' '+(b.genre||'')+' '+(b.series||'')).toLowerCase().includes(search.toLowerCase());
     return matches && (filter === 'tous' || b.status === filter);
   }), [books, search, filter]);
 
@@ -450,11 +677,11 @@ function App() {
       {loading ? <div className="empty-state">Ouverture de ton carnet…</div> : tab==='bibliotheque' ? <>
         <section className="stats-strip"><div><strong>{books.length}</strong><span>livres</span></div><div><strong>{pagesRead.toLocaleString('fr-FR')}</strong><span>pages lues</span></div><div><strong>{average}{average!=='—'?' / 5':''}</strong><span>note moyenne</span></div></section>
         <div className="toolbar"><div className="searchbox"><span>⌕</span><input aria-label="Rechercher" placeholder="Titre, auteur…" value={search} onChange={e=>setSearch(e.target.value)}/></div><select aria-label="Filtrer les livres" value={filter} onChange={e=>setFilter(e.target.value)}><option value="tous">Tous</option><option value="lu">Lus</option><option value="en_cours">En cours</option><option value="abandonne">Abandonnés</option><option value="a_lire">À lire</option></select></div>
-        {filtered.length ? <div className="book-list">{filtered.map(book=><article className="book-row" key={book.id} onClick={()=>openEdit(book)}><div className="cover">{(book.cover_url || coverForIsbn(book.isbn)) ? <img src={book.cover_url || coverForIsbn(book.isbn)} alt=""/> : <div className="cover-placeholder"><span>{book.title?.slice(0,1).toUpperCase()}</span></div>}</div><div className="book-info"><h2>{book.title}</h2><p>{book.author}</p><div className="book-meta"><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span><i>·</i><span>{book.status==='lu'?'Lu':book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':book.status==='lu'?'Lu':'À lire'}</span></div></div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div></article>)}</div> : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
+        {filtered.length ? <div className="book-list">{filtered.map(book=><article className="book-row" key={book.id} onClick={()=>openEdit(book)}><div className="cover">{(book.cover_url || coverForIsbn(book.isbn)) ? <img src={book.cover_url || coverForIsbn(book.isbn)} alt=""/> : <div className="cover-placeholder"><span>{book.title?.slice(0,1).toUpperCase()}</span></div>}</div><div className="book-info"><h2>{book.title}</h2><p>{book.author}</p>{book.series && <p className="series-meta">{book.series}{book.volume ? " · Tome "+book.volume : ""}</p>}<div className="book-meta"><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span><i>·</i><span>{book.status==='lu'?'Lu':book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':book.status==='lu'?'Lu':'À lire'}</span></div></div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div></article>)}</div> : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
       </> : tab==='statistiques' ? <section className="dashboard"><div className="metric-grid"><div className="metric-card"><span>Livres terminés</span><strong>{finished.length}</strong><small>depuis le début</small></div><div className="metric-card"><span>Pages lues</span><strong>{pagesRead.toLocaleString('fr-FR')}</strong><small>au total</small></div><div className="metric-card"><span>En cours</span><strong>{books.filter(b=>b.status==='en_cours').length}</strong><small>livres ouverts</small></div><div className="metric-card"><span>Note moyenne</span><strong>{average}{average!=='—'?' / 5':''}</strong><small>sur tes livres notés</small></div></div><div className="panel"><div className="panel-heading"><h2>Lectures terminées</h2><span>{new Date().getFullYear()}</span></div>{Array.from({length:12},(_,i)=>{const count=finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===i).length;const max=Math.max(1,...Array.from({length:12},(_,j)=>finished.filter(b=>b.finished_on && new Date(b.finished_on+'T12:00:00').getFullYear()===new Date().getFullYear() && new Date(b.finished_on+'T12:00:00').getMonth()===j).length));return <div className="bar-row" key={i}><span>{new Intl.DateTimeFormat('fr-FR',{month:'short'}).format(new Date(2026,i,1))}</span><div className="bar-track"><div className="bar-fill" style={{width:(count?Math.max(4,count/max*100):0)+'%'}}/></div><b>{count}</b></div>})}{!finished.some(b=>b.finished_on) && <p className="muted tiny">Ajoute des dates de fin pour voir tes lectures par mois.</p>}</div></section> : <section className="panel profile-panel"><div className="profile-avatar">L.</div><h2>Ton carnet de lecture</h2><p className="muted">Tes données restent dans le stockage de ce navigateur, sur cet appareil.</p><div className="profile-line"><span>Livres enregistrés</span><strong>{books.length}</strong></div><div className="profile-line"><span>Mode de stockage</span><strong>Local · hors ligne</strong></div><div className="profile-line"><span>Sauvegarde</span><strong>Fichier JSON</strong></div><button className="primary full" onClick={exportBackup}>Exporter ma sauvegarde</button><label className="secondary full import-label">Importer une sauvegarde<input type="file" accept="application/json,.json" onChange={importBackup}/></label><p className="tiny muted">Pense à exporter régulièrement ton carnet. Une sauvegarde peut être réimportée sur un autre appareil.</p></section>}
     </main>
     <nav className="bottom-nav" aria-label="Navigation principale"><button className={tab==='bibliotheque'?'active':''} onClick={()=>setTab('bibliotheque')}><span>▤</span><small>Bibliothèque</small></button><button className={tab==='statistiques'?'active':''} onClick={()=>setTab('statistiques')}><span>▥</span><small>Statistiques</small></button><button className={tab==='profil'?'active':''} onClick={()=>setTab('profil')}><span>○</span><small>Mon espace</small></button></nav>
-    {showForm && <div className="modal-backdrop" onClick={()=>setShowForm(false)}><section className="book-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{editing?'MODIFIER':'NOUVEAU LIVRE'}</p><h2>{editing?'Modifier le livre':'Ajouter un livre'}</h2></div><button className="icon-button" onClick={()=>setShowForm(false)} aria-label="Fermer">×</button></div><form onSubmit={saveBook} className="book-form"><label>Titre<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Titre du livre"/></label><label>Auteur<input value={form.author} onChange={e=>setForm({...form,author:e.target.value})} placeholder="Nom de l’auteur"/></label><div className="form-grid"><label>ISBN<input value={form.isbn||''} onChange={e=>setForm({...form,isbn:e.target.value.replace(/[^0-9Xx]/g,'')})} placeholder="978…" inputMode="numeric"/></label><label>Nombre de pages<input type="number" min="0" value={form.pages} onChange={e=>setForm({...form,pages:e.target.value})} placeholder="Ex. 420"/></label><label>Genre<input value={form.genre||''} onChange={e=>setForm({...form,genre:e.target.value})} placeholder="Fantasy, roman…"/></label></div><div className="form-grid"><label>Statut<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="a_lire">À lire</option><option value="en_cours">En cours</option><option value="lu">Lu</option></select></label><label>Note / 5<select value={form.rating??''} onChange={e=>setForm({...form,rating:e.target.value})}><option value="">Pas de note</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} / 5</option>)}</select></label></div><div className="form-grid"><label>Commencé le<input type="date" value={form.started_on||''} onChange={e=>setForm({...form,started_on:e.target.value})}/></label><label>Terminé le<input type="date" value={form.finished_on||''} onChange={e=>setForm({...form,finished_on:e.target.value})}/></label></div><label>Couverture (URL, facultatif)<input type="url" value={form.cover_url||''} onChange={e=>setForm({...form,cover_url:e.target.value})} placeholder="https://…"/></label><label>Impressions / notes<textarea rows="3" value={form.notes||''} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Ce que tu as pensé de ce livre…"/></label><div className="modal-actions">{editing && <button type="button" className="danger-link" onClick={()=>deleteBook(editing)}>Supprimer</button>}<button type="button" className="secondary" onClick={()=>setShowForm(false)}>Annuler</button><button className="primary" type="submit" disabled={saving}>{saving?'Enregistrement…':'Enregistrer'}</button></div></form></section></div>}
+    {showForm && <div className="modal-backdrop" onClick={()=>setShowForm(false)}><section className="book-modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{editing?'MODIFIER':'NOUVEAU LIVRE'}</p><h2>{editing?'Modifier le livre':'Ajouter un livre'}</h2></div><button className="icon-button" onClick={()=>setShowForm(false)} aria-label="Fermer">×</button></div><form onSubmit={saveBook} className="book-form"><label>Titre<input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})} placeholder="Titre du livre"/></label><label>Auteur<input value={form.author} onChange={e=>setForm({...form,author:e.target.value})} placeholder="Nom de l’auteur"/></label><div className="form-grid"><label>Série<input value={form.series||""} onChange={e=>setForm({...form,series:e.target.value})} placeholder="Nom de la série"/></label><label>Numéro du tome<input value={form.volume||""} onChange={e=>setForm({...form,volume:e.target.value})} placeholder="1, 2, hors-série…"/></label></div><div className="form-grid"><label>ISBN<input value={form.isbn||''} onChange={e=>setForm({...form,isbn:e.target.value.replace(/[^0-9Xx]/g,'')})} placeholder="978…" inputMode="numeric"/></label><label>Nombre de pages<input type="number" min="0" value={form.pages} onChange={e=>setForm({...form,pages:e.target.value})} placeholder="Ex. 420"/></label><label>Genre<input value={form.genre||''} onChange={e=>setForm({...form,genre:e.target.value})} placeholder="Fantasy, roman…"/></label></div><div className="form-grid"><label>Statut<select value={form.status} onChange={e=>setForm({...form,status:e.target.value})}><option value="a_lire">À lire</option><option value="en_cours">En cours</option><option value="lu">Lu</option></select></label><label>Note / 5<select value={form.rating??''} onChange={e=>setForm({...form,rating:e.target.value})}><option value="">Pas de note</option>{[1,2,3,4,5].map(n=><option key={n} value={n}>{n} / 5</option>)}</select></label></div><div className="form-grid"><label>Commencé le<input type="date" value={form.started_on||''} onChange={e=>setForm({...form,started_on:e.target.value})}/></label><label>Terminé le<input type="date" value={form.finished_on||''} onChange={e=>setForm({...form,finished_on:e.target.value})}/></label></div><label>Couverture (URL, facultatif)<input type="url" value={form.cover_url||''} onChange={e=>setForm({...form,cover_url:e.target.value})} placeholder="https://…"/></label><label>Impressions / notes<textarea rows="3" value={form.notes||''} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Ce que tu as pensé de ce livre…"/></label><div className="modal-actions">{editing && <button type="button" className="danger-link" onClick={()=>deleteBook(editing)}>Supprimer</button>}<button type="button" className="secondary" onClick={()=>setShowForm(false)}>Annuler</button><button className="primary" type="submit" disabled={saving}>{saving?'Enregistrement…':'Enregistrer'}</button></div></form></section></div>}
   </div>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
