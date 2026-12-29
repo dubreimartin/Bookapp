@@ -116,7 +116,7 @@ function BookCover({ book }) {
     return () => { cancelled = true; };
   }, [book.id, book.title, book.author, book.cover_url, book.isbn]);
 
-  function handleError() {
+  useEffect(() => {\n    if (failed && fallbacks.length) {\n      setSrc(fallbacks[0]);\n      setFallbacks(list => list.slice(1));\n      setFailed(false);\n    }\n  }, [failed, fallbacks]);\n\n  function handleError() {
     if (fallbacks.length) {
       setSrc(fallbacks[0]);
       setFallbacks(list => list.slice(1));
