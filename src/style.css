@@ -435,3 +435,44 @@ html,body,#root,.app-shell{overscroll-behavior-x:none}
 .status-chips{gap:4px}
 .status-chips .choice-chip{flex:1;padding:7px 4px;white-space:nowrap}
 @media(max-width:430px){.book-modal{max-height:94dvh;padding:12px 12px calc(90px + env(safe-area-inset-bottom))!important}.book-form{gap:6px!important}.book-form .form-grid{gap:6px!important}.choice-chip{padding:6px 7px;font-size:9px}.genre-chips{max-height:75px}}
+
+
+/* BookApp 1.9.4 — genres sans défilement, note étoilée et édition verticale */
+.genre-chips{
+  width:100%!important;
+  max-height:none!important;
+  height:auto!important;
+  overflow:visible!important;
+  flex-wrap:wrap!important;
+  align-content:flex-start;
+}
+.genre-chips .choice-chip{flex:0 1 auto;max-width:100%;white-space:normal}
+.rating-field{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.rating-stars{display:flex;align-items:center;gap:5px;min-height:36px}
+.rating-star{
+  appearance:none;border:0;background:transparent;padding:0 2px;
+  color:#c9cbd2;font-size:27px;line-height:1;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.rating-star.filled{color:#f2b928}
+.rating-star:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+.rating-hint{font-size:9px;color:var(--muted)}
+.modal-backdrop{overflow-x:hidden!important;overscroll-behavior-x:none!important}
+.book-modal{
+  width:min(100%,560px)!important;
+  min-width:0!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-x:none!important;
+  touch-action:pan-y!important;
+  box-sizing:border-box!important;
+}
+.book-form,.book-form *{min-width:0;max-width:100%}
+.book-form{width:100%;overflow-x:hidden;touch-action:pan-y}
+.book-form .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.book-form input,.book-form select,.book-form textarea{box-sizing:border-box;max-width:100%}
+@media(max-width:430px){
+  .book-modal{width:100vw!important;max-width:100vw!important}
+  .book-form .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .genre-chips{max-height:none!important;overflow:visible!important}
+}
