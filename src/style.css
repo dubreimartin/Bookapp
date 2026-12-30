@@ -613,3 +613,20 @@ html,body,#root,.app-shell{overscroll-behavior-x:none}
 .achievement-ring{background:conic-gradient(#fff var(--achievement-progress),#ffffff38 0)}
 .achievement-ring:before{background:#2445b5cc;backdrop-filter:blur(8px)}
 .achievement-ring span{color:#fff}
+
+
+/* BookApp 1.17.0 — Mon année retrouve la présentation photo de la v1.13, avec des fonds éclaircis */
+.year-timeline .year-month .month-cover-overlay{
+  background:linear-gradient(90deg,rgba(17,24,39,.48) 0%,rgba(17,24,39,.24) 68%,rgba(17,24,39,.10) 100%),linear-gradient(0deg,rgba(17,24,39,.22),transparent 72%)!important;
+}
+.year-timeline .year-month .month-cover-backdrop .cover{
+  opacity:1!important;
+  filter:blur(5px) saturate(1.08)!important;
+}
+.year-timeline .year-month>summary>strong,
+.year-timeline .year-month>summary>span,
+.year-timeline .year-month>summary:after{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  text-shadow:0 1px 5px rgba(0,0,0,.42)!important;
+}
