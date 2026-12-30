@@ -407,9 +407,10 @@ body{background:var(--bg)}
 
 
 /* BookApp 1.9.3 — zoom ciblé et formulaire compact */
-html,body,#root,.app-shell{overscroll-behavior-x:none;touch-action:pan-x pan-y}
-.chart-panel,.shelf-scene{touch-action:pan-x pan-y pinch-zoom!important;-webkit-user-select:none;user-select:none}
-.chart-panel svg,.chart-panel .donut-chart-wrap,.shelf-scene{touch-action:pan-x pan-y pinch-zoom!important}
+html,body,#root,.app-shell{overscroll-behavior-x:none}
+#root *{touch-action:pan-x pan-y}
+.chart-panel,.chart-panel *,.shelf-scene,.shelf-scene *{touch-action:pan-x pan-y pinch-zoom!important}
+.chart-panel,.shelf-scene{-webkit-user-select:none;user-select:none}
 .book-form{gap:7px!important}
 .book-form label{gap:4px!important}
 .book-form input,.book-form select,.book-form textarea{padding:8px 9px!important;min-height:36px;font-size:12px!important}
