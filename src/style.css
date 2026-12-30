@@ -290,3 +290,21 @@ body{background:var(--bg)}
 
 .spine-sample-cover{width:64px;height:88px;object-fit:cover;border:2px solid #fff;outline:1px solid #c9cbd2;border-radius:3px;cursor:crosshair;box-shadow:0 2px 6px #0002}.spine-sample-cover:active{outline:2px solid var(--blue)}
 @media(max-width:390px){.spine-sample-cover{width:58px;height:80px}}
+
+/* BookApp 1.8.0 — contraste forcé et couleur personnalisée */
+.reading-groups .month-card>summary>strong,
+.reading-groups .month-card>summary>span,
+.reading-groups .year-month>summary>strong,
+.reading-groups .year-month>summary>span{
+ color:#fff!important;
+ -webkit-text-fill-color:#fff!important;
+ opacity:1!important;
+ filter:none!important;
+ mix-blend-mode:normal!important;
+ text-shadow:0 2px 5px #000,0 1px 14px #000!important;
+}
+.reading-groups .month-card>summary>strong,
+.reading-groups .year-month>summary>strong{font-weight:750!important}
+.reading-groups .month-card>summary>span,
+.reading-groups .year-month>summary>span{font-weight:700!important}
+.book-row .genre-tag{border:1px solid #0000000d}
