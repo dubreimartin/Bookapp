@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
-const APP_VERSION = '1.9.4';
+const APP_VERSION = '1.9.5';
 const DB_NAME = 'lectures-carnet';
 const STORE = 'books';
 
@@ -1003,6 +1003,7 @@ function App() {
   function sampleCoverPixel(event){const img=event.currentTarget;try{const rect=img.getBoundingClientRect();const x=Math.max(0,Math.min(img.naturalWidth-1,Math.floor((event.clientX-rect.left)/rect.width*img.naturalWidth)));const y=Math.max(0,Math.min(img.naturalHeight-1,Math.floor((event.clientY-rect.top)/rect.height*img.naturalHeight)));const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);const pixel=ctx.getImageData(x,y,1,1).data;const hex='#'+[pixel[0],pixel[1],pixel[2]].map(v=>v.toString(16).padStart(2,'0')).join('');setForm(current=>({...current,spine_color:hex}));}catch(error){setNotice('Cette image ne permet pas le prélèvement direct. Essaie la pipette système ou le sélecteur manuel.');}}
   async function pickSpineColor(){if(!('EyeDropper' in window)){setNotice('La pipette système n’est pas disponible sur ce navigateur. Tu peux toucher directement la couverture ci-dessous.');return;}try{const result=await new window.EyeDropper().open();setForm(current=>({...current,spine_color:result.sRGBHex}));}catch(error){if(error?.name!=='AbortError')setNotice('Impossible de prélever cette couleur.');}}
   function openEdit(book){ setEditing(book); setForm({...book, pages:book.pages ?? '', rating:book.rating ?? ''}); setShowCoverSources(false); setShowForm(true); }
+  function duplicateBook(book){ setEditing(null); setForm({...book,id:crypto.randomUUID(),pages:book.pages ?? '',rating:book.rating ?? ''}); setShowCoverSources(false); setShowNewGenre(false); setNewGenre(''); setNotice('Copie prête : tu peux la modifier avant de l’enregistrer.'); }
 
   async function saveBook(e) {
     e.preventDefault(); setSaving(true); setNotice('');
@@ -1094,7 +1095,7 @@ function App() {
 <a href={`https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&version=1.2&query=${encodeURIComponent('dc.title all "'+(form.title||'')+'"')}`} target="_blank" rel="noreferrer">Gallica</a>
 <a href={`https://www.fnac.com/SearchResult/ResultList.aspx?Search=${encodeURIComponent(form.isbn||form.title)}`} target="_blank" rel="noreferrer">Fnac</a>
 <a href={`https://www.amazon.fr/s?k=${encodeURIComponent(form.isbn||form.title)}`} target="_blank" rel="noreferrer">Amazon</a>
-</div></div><label>Impressions / notes<textarea rows="3" value={form.notes||''} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Ce que tu as pensé de ce livre…"/></label><div className="modal-actions">{editing && <button type="button" className="danger-link" onClick={()=>deleteBook(editing)}>Supprimer</button>}<button type="button" className="secondary" onClick={()=>setShowForm(false)}>Annuler</button><button className="primary" type="submit" disabled={saving}>{saving?'Enregistrement…':'Enregistrer'}</button></div></form></section></div>}
+</div></div><label>Impressions / notes<textarea rows="3" value={form.notes||''} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Ce que tu as pensé de ce livre…"/></label><div className="modal-actions">{editing && <><button type="button" className="secondary duplicate-book-button" onClick={()=>duplicateBook(editing)}>Dupliquer</button><button type="button" className="danger-link" onClick={()=>deleteBook(editing)}>Supprimer</button></>}<button type="button" className="secondary" onClick={()=>setShowForm(false)}>Annuler</button><button className="primary" type="submit" disabled={saving}>{saving?'Enregistrement…':'Enregistrer'}</button></div></form></section></div>}
   </div>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
