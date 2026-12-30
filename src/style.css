@@ -593,3 +593,11 @@ html,body,#root,.app-shell{overscroll-behavior-x:none}
 .year-timeline .year-month>summary:after{
   font-weight:700;
 }
+
+/* BookApp 1.15.0 — badges bloqués visibles et consultables */
+.achievement-badge-grid .achievement-medal.locked{background:#f5f6f9;border:1px dashed #cbd0dc;opacity:1;cursor:pointer}
+.achievement-badge-grid .achievement-medal.locked .medal-symbol{display:grid;place-items:center;background:#e5e8ef;color:#858da0;font-size:19px;filter:none}
+.achievement-badge-grid .achievement-medal.locked strong{color:#626b7e}
+.achievement-badge-grid .achievement-medal.locked:active{transform:scale(.97)}
+.achievement-modal-art.locked{background:#eceff4;box-shadow:inset 0 0 0 5px #dfe3eb}
+.achievement-locked-label{display:inline-block;padding:7px 12px;border-radius:30px;background:#eef0f4;color:#687184;font-size:11px;font-weight:800}
