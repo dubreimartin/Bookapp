@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.8.0';
 const DB_NAME = 'lectures-carnet';
 const STORE = 'books';
 
@@ -715,7 +715,7 @@ function BookRow({ book, onOpen }) {
     <div className="book-info"><h2>{book.title}</h2><p>{book.author || "Auteur à renseigner"}</p>
       {missingBookInfo(book) && <div className="book-tags"><span className="missing-flag">À compléter</span></div>}
       {book.series && <p className="series-meta">{book.series}{book.volume ? " · Tome "+book.volume : ""}</p>}
-      <div className="book-meta"><span className="genre-tag" style={{background:bg,color:'#20242b'}}><i>{icon}</i>{genre}</span><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span>{book.status==='lu'?<span className="read-check" aria-label="Lu" title="Lu">✓</span>:<span className="book-status">{book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':'À lire'}</span>}</div>
+      <div className="book-meta"><span className="genre-tag" style={{background:book.spine_color||bg,color:book.spine_color?'#fff':'#20242b',textShadow:book.spine_color?'0 1px 2px #0008':'none'}}><i>{icon}</i>{genre}</span><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span>{book.status==='lu'?<span className="read-check" aria-label="Lu" title="Lu">✓</span>:<span className="book-status">{book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':'À lire'}</span>}</div>
     </div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div>
   </article>;
 }
