@@ -404,3 +404,33 @@ body{background:var(--bg)}
 .dashboard .metric-compare-track{height:12px;border-radius:4px}
 .dashboard .metric-compare-track i{border-radius:4px}
 @media(max-width:430px){.modal-actions{right:12px;bottom:calc(10px + env(safe-area-inset-bottom))!important;gap:6px;padding:8px!important}.modal-actions .primary,.modal-actions .secondary{padding:10px 12px;font-size:12px}.year-card{padding:12px 10px}.year-card-metric>strong{font-size:22px!important}}
+
+
+/* BookApp 1.9.3 — zoom ciblé et formulaire compact */
+html,body,#root,.app-shell{overscroll-behavior-x:none;touch-action:pan-x pan-y}
+.chart-panel,.shelf-scene{touch-action:pan-x pan-y pinch-zoom!important;-webkit-user-select:none;user-select:none}
+.chart-panel svg,.chart-panel .donut-chart-wrap,.shelf-scene{touch-action:pan-x pan-y pinch-zoom!important}
+.book-form{gap:7px!important}
+.book-form label{gap:4px!important}
+.book-form input,.book-form select,.book-form textarea{padding:8px 9px!important;min-height:36px;font-size:12px!important}
+.book-form .form-grid{gap:7px!important}
+.modal-head{margin-bottom:10px!important}
+.modal-head h2{font-size:19px!important}
+.book-modal{padding:15px 14px calc(92px + env(safe-area-inset-bottom))!important}
+.cover-edit-row{gap:10px!important}
+.cover-preview .cover{width:45px!important;height:66px!important}
+.spine-color-editor{padding:4px 0!important}
+.cover-search-toggle{padding:7px 10px!important;font-size:11px}
+.field-caption{display:block;font-size:11px;font-weight:700;color:#555b65;margin-bottom:5px}
+.genre-choice-field,.status-field{min-width:0}
+.choice-chips{display:flex;flex-wrap:wrap;gap:5px}
+.choice-chip{border:1px solid #e1e2e8;background:#fff;color:#555b65;border-radius:7px;padding:7px 9px;font-size:10px;line-height:1.15;min-height:30px}
+.choice-chip.selected{background:#1020bb;color:#fff;border-color:#1020bb;box-shadow:0 1px 3px #1020bb25}
+.genre-chips{max-height:90px;overflow:auto;align-content:flex-start}
+.add-genre-toggle{border:0;background:transparent;color:var(--blue);font-size:10px;font-weight:700;padding:6px 0 0}
+.new-genre-row{display:flex;gap:6px;margin-top:6px}
+.new-genre-row input{flex:1;min-width:0}
+.new-genre-row .secondary{padding:7px 10px;font-size:11px}
+.status-chips{gap:4px}
+.status-chips .choice-chip{flex:1;padding:7px 4px;white-space:nowrap}
+@media(max-width:430px){.book-modal{max-height:94dvh;padding:12px 12px calc(90px + env(safe-area-inset-bottom))!important}.book-form{gap:6px!important}.book-form .form-grid{gap:6px!important}.choice-chip{padding:6px 7px;font-size:9px}.genre-chips{max-height:75px}}
