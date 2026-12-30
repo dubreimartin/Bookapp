@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.14.0';
 const DB_NAME = 'lectures-carnet';
 const STORE = 'books';
 
