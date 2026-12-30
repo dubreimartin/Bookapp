@@ -476,3 +476,7 @@ html,body,#root,.app-shell{overscroll-behavior-x:none}
   .book-form .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .genre-chips{max-height:none!important;overflow:visible!important}
 }
+
+/* Ajustements de largeur et de geste dans l’éditeur */
+.book-form .genre-choice-field{grid-column:1/-1!important;width:100%!important}
+.book-modal,.book-modal *{touch-action:pan-y!important}
