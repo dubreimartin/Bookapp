@@ -366,3 +366,41 @@ body{background:var(--bg)}
   .shelf-spine span{font-size:6px!important;letter-spacing:-.03em}
   .shelf-spine small{font-size:5px!important}
 }
+
+
+/* BookApp 1.9.2 — fonds mensuels, sélecteur compact et tableau de bord */
+.year-month{isolation:isolate;overflow:hidden}
+.year-month .month-cover-backdrop{z-index:0!important;inset:0!important;opacity:1!important;filter:none!important}
+.year-month .month-cover-backdrop .cover{inset:-12px!important;width:calc(100% + 24px)!important;height:calc(100% + 24px)!important;filter:blur(7px) saturate(1.05)!important;opacity:.82!important}
+.year-month .month-cover-overlay{z-index:1!important;background:linear-gradient(90deg,#111827b8 0%,#11182758 68%,#11182725 100%),linear-gradient(0deg,#11182755,transparent 72%)!important}
+.year-month>summary{position:relative;z-index:2!important;background:transparent!important}
+.year-month>summary>strong,.year-month>summary>span,.year-month>summary:after{position:relative;z-index:3!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 2px 6px #000,0 1px 15px #000!important}
+.year-month .book-list{position:relative;z-index:2;background:#fff}
+.year-month .book-row .book-info h2,.year-month .book-row .book-info>p,.year-month .book-row .book-info .series-meta{color:var(--book-accent,var(--ink))!important}
+.year-month .book-row .genre-tag{background:var(--genre-accent,inherit)}
+.spine-color-editor{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:10px 0!important;border:0!important;background:transparent!important}
+.spine-color-editor>div:first-child{display:none!important}
+.spine-color-picker.spine-color-trigger{position:relative;display:inline-flex!important;grid-column:auto!important;align-items:center;gap:10px!important;padding:9px 12px;border:1px solid #e1e2e8;border-radius:10px;background:#fff;font-size:12px;font-weight:650;color:var(--ink)}
+.spine-color-swatch{display:grid;place-items:center;width:27px;height:27px;border:1px solid #0002;border-radius:7px;color:#fff;text-shadow:0 1px 2px #0008;font-size:14px}
+.spine-color-trigger input[type=color]{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;cursor:pointer}
+.modal-actions{position:fixed!important;z-index:15;right:max(16px,calc((100vw - 560px)/2 + 20px));bottom:calc(12px + env(safe-area-inset-bottom))!important;margin:0!important;padding:10px!important;background:#fff!important;border:1px solid #e7e5df;border-radius:14px;box-shadow:0 8px 30px #10182830;justify-content:flex-end;max-width:calc(100vw - 28px)}
+.book-modal{padding-bottom:calc(94px + env(safe-area-inset-bottom))!important}
+.update-version{font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap;padding:0 2px}
+.dashboard{gap:16px}
+.stats-hero{min-height:180px;padding:24px 22px 22px;background:linear-gradient(125deg,#20242b 0%,#303b66 100%);box-shadow:0 8px 24px #20242b18}
+.stats-hero:before{content:'◷';position:absolute;right:24px;bottom:-30px;font-size:145px;line-height:1;color:#ffffff0b}
+.stats-hero:after{content:'✦';right:24px;top:15px;font-size:27px;color:#ffffff75}
+.stats-kicker{display:flex;align-items:center;gap:7px;color:#e0e4ff}
+.year-comparison{gap:11px}
+.year-card{display:flex;flex-direction:column;gap:12px;padding:15px;background:#fff;border:1px solid #e6e5e0;border-radius:10px;box-shadow:0 4px 14px #20242b08}
+.year-card-year{font-size:12px!important;font-weight:800;color:var(--ink)}
+.year-card-metric{display:grid;grid-template-columns:24px 1fr;align-items:center;column-gap:7px}
+.year-card-metric>span{grid-row:span 2;font-size:17px;color:var(--blue)}
+.year-card-metric>strong{font-size:25px!important;line-height:1.05;letter-spacing:-.06em}
+.year-card-metric>small{font-size:9px;color:var(--muted)}
+.dashboard .panel{position:relative;overflow:hidden}
+.dashboard .panel-heading h2{display:flex;align-items:center;gap:7px}
+.dashboard .metric-compare h3{display:flex;align-items:center;gap:6px}
+.dashboard .metric-compare-track{height:12px;border-radius:4px}
+.dashboard .metric-compare-track i{border-radius:4px}
+@media(max-width:430px){.modal-actions{right:12px;bottom:calc(10px + env(safe-area-inset-bottom))!important;gap:6px;padding:8px!important}.modal-actions .primary,.modal-actions .secondary{padding:10px 12px;font-size:12px}.year-card{padding:12px 10px}.year-card-metric>strong{font-size:22px!important}}
