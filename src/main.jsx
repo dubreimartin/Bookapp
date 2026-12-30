@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
-const APP_VERSION = '1.12.0';
+const APP_VERSION = '1.13.0';
 const DB_NAME = 'lectures-carnet';
 const STORE = 'books';
 
@@ -771,6 +771,8 @@ function App() {
   const [viewMode, setViewMode] = useState('list');
   const [showNewGenre, setShowNewGenre] = useState(false);
   const [newGenre, setNewGenre] = useState('');
+  const [annualReadingGoal, setAnnualReadingGoal] = useState(()=>{try{return Math.max(10,Math.min(100,Number(localStorage.getItem('bookapp-annual-reading-goal'))||40));}catch{return 40;}});
+  const [selectedAchievement, setSelectedAchievement] = useState(null);
 
 
   function emptyBook(){ return { id:crypto.randomUUID(), title:'', author:'', series:'', volume:'', isbn:'', pages:'', genre:'', status:'a_lire', rating:'', started_on:'', finished_on:'', cover_url:'', notes:'' }; }
@@ -1017,30 +1019,35 @@ function App() {
   const totalPileHeight = totalPagesRead*0.006;
   const genresRead = [...new Set(yearBooks.map(book=>(book.genre||'').trim()).filter(Boolean))];
   const genreCatalogue = [
-    ['Roman','📖'],['Manga','🎌'],['BD','💬'],['Romantasy','✨'],['Fantasy','🐉'],['Fantastique','🌙'],
-    ['Science-fiction','🚀'],['Dystopie','🏙️'],['Romance','💗'],['Romance historique','💌'],['Romance contemporaine','🌷'],
-    ['Romance paranormale','🦇'],['Thriller','🔍'],['Thriller psychologique','🧩'],['Polar','🕵️'],['Roman policier','🚔'],
+    ['Roman','📖'],['Manga','🎌'],['BD','💬'],['Romantasy','💖'],['Fantasy','🐉'],['Fantastique','🌙'],
+    ['Science-fiction','🚀'],['Dystopie','🏙️'],['Romance','❤️'],['Romance historique','🏰'],['Romance contemporaine','💞'],
+    ['Romance paranormale','🦇'],['Thriller','🔍'],['Thriller psychologique','🧠'],['Polar','🕵️'],['Roman policier','🚔'],
     ['Roman noir','🌑'],['Suspense','⏳'],['Horreur','👻'],['Épouvante','🕸️'],['Mystère','🗝️'],
     ['Aventure','🧭'],['Historique','🏛️'],['Biographie','👤'],['Autobiographie','🪞'],['Témoignage','🗣️'],
     ['Essai','💡'],['Documentaire','🌍'],['Développement personnel','🌱'],['Philosophie','🏺'],['Poésie','🪶'],
     ['Théâtre','🎭'],['Conte','🧚'],['Littérature jeunesse','🧸'],['Young adult','🎒'],['New adult','🌟'],
     ['Érotique','🌹'],['Humour','😂'],['Satire','🎪'],['Feel-good','☀️'],['Drame','🎬'],
     ['Classique','🏆'],['Littérature générale','📚'],['Roman graphique','🖼️'],['Webtoon','📱'],
-    ['Steampunk','⚙️'],['Space opera','🪐'],['Urban fantasy','🏙️'],['Paranormal','🔮'],['Western','🤠'],
+    ['Steampunk','⚙️'],['Space opera','🪐'],['Urban fantasy','🌆'],['Paranormal','🔮'],['Western','🤠'],
     ['Guerre','🎖️'],['Nature writing','🌿'],['Cuisine','🍋'],['Art','🎨'],['Voyage','🧳']
   ];
   const genreBadges = [...new Map([...genreCatalogue,...genresRead.map(genre=>[genre,'📚'])].map(([name,emoji])=>[name.toLocaleLowerCase('fr'),[name,emoji]])).values()];
   const readingMonths = new Set(yearBooks.map(book=>book.finished_on.slice(0,7))).size;
   const pileMilestones = [
     {cm:5,name:'La fourmi',emoji:'🐜'},{cm:20,name:'Le chihuahua',emoji:'🐕'},
-    {cm:30,name:'Le chat',emoji:'🐈'},{cm:140,name:'Le flamant rose',emoji:'🦩'},
-    {cm:170,name:'À ta taille',emoji:'🧍'},{cm:250,name:'L’autruche',emoji:'🪶'},
-    {cm:300,name:'Le cheval',emoji:'🐎'},{cm:500,name:'La girafe',emoji:'🦒'},
-    {cm:800,name:'L’éléphant',emoji:'🐘'},{cm:1000,name:'Le grand arbre',emoji:'🌳'}
+    {cm:30,name:'Le chat',emoji:'🐈'},{cm:60,name:'Le renard',emoji:'🦊'},
+    {cm:90,name:'Le cygne',emoji:'🦢'},{cm:115,name:'Le manchot empereur',emoji:'🐧'},
+    {cm:140,name:'Le flamant rose',emoji:'🦩'},{cm:170,name:'À ta taille',emoji:'🧍'},
+    {cm:200,name:'Le kangourou',emoji:'🦘'},{cm:230,name:'L’autruche',emoji:'🪶'},
+    {cm:260,name:'Le zèbre',emoji:'🦓'},{cm:290,name:'Le cheval',emoji:'🐎'},
+    {cm:320,name:'Le chameau',emoji:'🐫'},{cm:350,name:'L’ours',emoji:'🐻'},
+    {cm:380,name:'Le crocodile',emoji:'🐊'},{cm:410,name:'Le dromadaire',emoji:'🐪'},
+    {cm:440,name:'Le rhinocéros',emoji:'🦏'},{cm:470,name:'La girafe',emoji:'🦒'},
+    {cm:500,name:'L’éléphant',emoji:'🐘'},{cm:530,name:'Le grand arbre',emoji:'🌳'}
   ];
-  const readingMilestones = [1,5,10,...Array.from({length:18},(_,i)=>(i+3)*5)];
+  const readingMilestones = [...new Set([1,5,10,...Array.from({length:Math.max(0,Math.floor((annualReadingGoal-10)/5))},(_,i)=>(i+3)*5),annualReadingGoal])].filter(n=>n<=annualReadingGoal).sort((a,b)=>a-b);
   const achievementSections = [
-    {title:'Odyssée de la lecture',icon:'📚',description:'Tes livres terminés cette année',value:yearBooks.length,goal:100,medals:readingMilestones.map((n,i)=>({name:n===1?'Premier chapitre':n+' livres lus',description:'Terminer '+n+' livre'+(n>1?'s':'' )+' en '+currentYear,emoji:i===0?'📖':i===1?'⭐':i===2?'🌟':'🏅',unlocked:yearBooks.length>=n,progress:Math.min(100,yearBooks.length/n*100)}))},
+    {title:'Odyssée de la lecture',icon:'📚',description:'Tes livres terminés cette année',value:yearBooks.length,goal:annualReadingGoal,medals:readingMilestones.map((n,i)=>({name:n===1?'Premier chapitre':n+' livres lus',description:'Terminer '+n+' livre'+(n>1?'s':'' )+' en '+currentYear,emoji:i===0?'📖':i===1?'⭐':i===2?'🌟':'🏅',unlocked:yearBooks.length>=n,progress:Math.min(100,yearBooks.length/n*100)}))},
     {title:'Badges d’objectifs',icon:'📏',description:'La hauteur cumulée de ta pile cette année',value:totalPileHeight,goal:1000,medals:pileMilestones.map(m=>({name:m.name,description:'Atteindre '+m.cm+' cm de livres empilés en '+currentYear,emoji:m.emoji,unlocked:totalPileHeight>=m.cm,progress:Math.min(100,totalPileHeight/m.cm*100)}))},
     {title:'Genres littéraires',icon:'🎭',description:'Un badge par genre exploré cette année',value:genresRead.length,goal:genreBadges.length,medals:genreBadges.map(([genre,emoji])=>({name:genre,description:'Terminer au moins un livre de genre « '+genre+' » en '+currentYear,emoji,unlocked:genresRead.some(g=>g.toLocaleLowerCase('fr')===genre.toLocaleLowerCase('fr'))}))},
     {title:'Régularité',icon:'🗓️',description:'Des rendez-vous avec la lecture tout au long de l’année',value:readingMonths,goal:12,medals:[
@@ -1139,7 +1146,9 @@ function App() {
       </section> : tab==='succes' ? <section className="achievements-page">
         <div className="achievement-overview"><div><span className="achievement-kicker">TES BADGES · {currentYear}</span><strong>{unlockedAchievements}<small> / {totalAchievements}</small></strong><p>badges obtenus cette année</p></div><div className="achievement-ring" style={{'--achievement-progress':(unlockedAchievements/Math.max(1,totalAchievements)*100)+'%'}}><span>{Math.round(unlockedAchievements/Math.max(1,totalAchievements)*100)}%</span></div></div>
         <p className="achievement-year-note">Les badges repartent à zéro chaque 1er janvier. Tes livres des années précédentes restent bien dans ta bibliothèque.</p>
-        <div className="achievement-list">{achievementSections.map(section=>{const unlocked=section.medals.filter(medal=>medal.unlocked).length;const progress=Math.min(100,unlocked/Math.max(1,section.medals.length)*100);return <details className="achievement-category" key={section.title}><summary><div className="achievement-category-top"><span className="achievement-category-icon">{section.icon}</span><div className="achievement-category-title"><strong>{section.title}</strong><small>{section.description} · {unlocked}/{section.medals.length}</small></div><span className="achievement-chevron">⌄</span></div><div className="achievement-progress"><i style={{width:progress+'%'}}/></div></summary><div className="achievement-medals achievement-badge-grid">{section.medals.map(medal=><div className={medal.unlocked?'achievement-medal unlocked':'achievement-medal locked'} key={medal.name}><span className="medal-symbol" aria-label={medal.unlocked?'Badge obtenu':'Badge à débloquer'}>{medal.unlocked?medal.emoji:'?'}</span><div><strong>{medal.name}</strong><small>{medal.description}</small>{!medal.unlocked&&medal.progress!==undefined&&<div className="medal-progress"><i style={{width:medal.progress+'%'}}/></div>}</div>{medal.unlocked&&<span className="medal-status">Obtenu</span>}</div>)}</div></details>})}</div>
+        <div className="annual-goal-card"><div><strong>Mon objectif de lecture</strong><span>{annualReadingGoal} livres en {currentYear}</span></div><input aria-label="Objectif annuel de livres" type="range" min="10" max="100" step="5" value={annualReadingGoal} onChange={e=>{const value=Number(e.target.value);setAnnualReadingGoal(value);try{localStorage.setItem('bookapp-annual-reading-goal',String(value));}catch{}}}/><div className="annual-goal-scale"><span>10 livres</span><strong>{annualReadingGoal} livres</strong><span>100 livres</span></div></div>
+        <div className="achievement-list">{achievementSections.map(section=>{const earned=section.medals.filter(medal=>medal.unlocked);return <details className="achievement-category" key={section.title}><summary><div className="achievement-category-top"><span className="achievement-category-icon">{section.icon}</span><div className="achievement-category-title"><strong>{section.title}</strong><small>{earned.length} badge{earned.length>1?'s':''} obtenu{earned.length>1?'s':''} / {section.medals.length}</small></div><span className="achievement-chevron">⌄</span></div><div className="achievement-progress"><i style={{width:Math.min(100,earned.length/Math.max(1,section.medals.length)*100)+'%'}}/></div></summary><div className="achievement-medals achievement-badge-grid">{earned.map(medal=><button type="button" className="achievement-medal unlocked" key={medal.name} onClick={()=>setSelectedAchievement({...medal,section:section.title})}><span className="medal-symbol">{medal.emoji}</span><strong>{medal.name}</strong></button>)}</div></details>})}</div>
+        {selectedAchievement&&<div className="achievement-modal-backdrop" onClick={()=>setSelectedAchievement(null)}><section className="achievement-modal" role="dialog" aria-modal="true" aria-label={selectedAchievement.name} onClick={e=>e.stopPropagation()}><button type="button" className="achievement-modal-close" onClick={()=>setSelectedAchievement(null)} aria-label="Fermer">×</button><span className="achievement-modal-art">{selectedAchievement.emoji}</span><span className="achievement-modal-kicker">{selectedAchievement.section}</span><h2>{selectedAchievement.name}</h2><p>{selectedAchievement.description}</p><span className="achievement-earned-label">✓ Badge obtenu</span></section></div>}
       </section> : <section className="panel profile-panel"><div className="profile-avatar">B/A</div><h2>BookApp</h2><p className="muted">Tes données restent dans le stockage de ce navigateur, sur cet appareil.</p><div className="profile-line"><span>Livres enregistrés</span><strong>{books.length}</strong></div><div className="profile-line"><span>Mode de stockage</span><strong>Local · hors ligne</strong></div><div className="profile-line"><span>Sauvegarde</span><strong>Fichier JSON</strong></div><button className="primary full" onClick={exportBackup}>Exporter ma sauvegarde</button><label className="secondary full import-label">Importer une sauvegarde<input type="file" accept="application/json,.json" onChange={importBackup}/></label><p className="tiny muted">Pense à exporter régulièrement tes données BookApp. Une sauvegarde peut être réimportée sur un autre appareil.</p></section>}
     </main>
     <nav className="bottom-nav" aria-label="Navigation principale"><button className={tab==='bibliotheque'?'active':''} onClick={()=>setTab('bibliotheque')}><span>▤</span><small>Bibliothèque</small></button><button className={tab==='annee'?'active':''} onClick={()=>setTab('annee')}><span>▦</span><small>Mon année</small></button><button className={tab==='etagere'?'active':''} onClick={()=>setTab('etagere')}><span>▥</span><small>Étagère</small></button><button className={tab==='statistiques'?'active':''} onClick={()=>setTab('statistiques')}><span>⌁</span><small>Stats</small></button><button className={tab==='succes'?'active':''} onClick={()=>setTab('succes')}><span>🏆</span><small>Succès</small></button><button className={tab==='profil'?'active':''} onClick={()=>setTab('profil')}><span>○</span><small>Espace</small></button></nav>
