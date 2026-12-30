@@ -548,3 +548,25 @@ html,body,#root,.app-shell{overscroll-behavior-x:none}
 .mosaic-tile .cover{width:100%;max-width:100%;aspect-ratio:2/3}
 @media(min-width:520px){.cover-mosaic{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px}}
 @media(min-width:900px){.cover-mosaic{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* BookApp 1.13.0 — objectifs réglables et badges obtenus uniquement */
+.annual-goal-card{display:flex;flex-direction:column;gap:12px;padding:15px 16px;border:1px solid #dfe3f7;border-radius:13px;background:#f0f1ff}
+.annual-goal-card>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.annual-goal-card>div:first-child strong{font-size:13px}
+.annual-goal-card>div:first-child span{font-size:12px;font-weight:800;color:#4269c5}
+.annual-goal-card input[type=range]{width:100%;margin:2px 0;accent-color:#4269c5;min-height:26px}
+.annual-goal-scale{display:flex;align-items:center;justify-content:space-between;color:#747b91;font-size:9px}
+.annual-goal-scale strong{color:#4269c5;font-size:11px}
+.achievement-badge-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.achievement-badge-grid .achievement-medal{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:100px;padding:10px 5px;text-align:center;cursor:pointer}
+.achievement-badge-grid .achievement-medal strong{font-size:10px;line-height:1.25}
+.achievement-badge-grid .medal-symbol{width:43px;height:43px;font-size:24px}
+.achievement-modal-backdrop{position:fixed;z-index:1000;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#11182799;backdrop-filter:blur(4px)}
+.achievement-modal{position:relative;width:min(100%,330px);padding:30px 24px 25px;border-radius:22px;background:#fff;box-shadow:0 20px 70px #0003;text-align:center}
+.achievement-modal-close{position:absolute;top:10px;right:13px;width:34px;height:34px;border:0;border-radius:50%;background:#eef0f8;color:#35415d;font-size:25px;cursor:pointer}
+.achievement-modal-art{display:grid;place-items:center;width:92px;height:92px;margin:6px auto 15px;border-radius:50%;background:#fff0c7;font-size:48px;box-shadow:inset 0 0 0 5px #f7e3a9}
+.achievement-modal-kicker{font-size:9px;font-weight:800;letter-spacing:.1em;color:#68718b;text-transform:uppercase}
+.achievement-modal h2{margin:8px 0;font-size:21px}
+.achievement-modal p{margin:0 auto 17px;max-width:250px;color:#667085;font-size:13px;line-height:1.5}
+.achievement-earned-label{display:inline-block;padding:7px 12px;border-radius:30px;background:#e6f7ee;color:#23865b;font-size:11px;font-weight:800}
+@media(max-width:360px){.achievement-badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
