@@ -345,3 +345,24 @@ body{background:var(--bg)}
   white-space:nowrap;
 }
 .book-info .read-check b{font-size:9px;font-weight:800}
+
+/* BookApp 1.9.1 — étagères intégralement visibles en largeur */
+.shelf-scene{overflow:hidden!important}
+.shelf-level{min-width:0;width:100%}
+.shelf-books{
+  display:grid!important;
+  grid-template-columns:repeat(14,minmax(0,1fr))!important;
+  align-items:end;
+  gap:3px!important;
+  min-height:165px;
+  padding:0 3px!important;
+  overflow:visible!important;
+  flex-wrap:initial!important;
+}
+.shelf-spine{width:100%!important;min-width:0!important;max-width:100%;justify-self:stretch}
+@media(max-width:430px){
+  .shelf-books{grid-template-columns:repeat(14,minmax(0,1fr))!important;gap:2px!important}
+  .shelf-spine{padding-left:1px!important;padding-right:1px!important}
+  .shelf-spine span{font-size:6px!important;letter-spacing:-.03em}
+  .shelf-spine small{font-size:5px!important}
+}
