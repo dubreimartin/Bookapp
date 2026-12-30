@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
-const APP_VERSION = '1.8.0';
+const APP_VERSION = '1.8.1';
 const DB_NAME = 'lectures-carnet';
 const STORE = 'books';
 
@@ -695,13 +695,14 @@ function ShelfSpine({book,height,width,onOpen}){
  const [coverColor,setCoverColor]=useState(book.spine_color||fallback);
  useEffect(()=>{
   let active=true;
+  if(book.spine_color){setCoverColor(book.spine_color);return ()=>{active=false;};}
   const url=book.cover_url||knownCoverOverrides[book.isbn]||(book.isbn?'https://covers.openlibrary.org/b/isbn/'+book.isbn+'-L.jpg':'');
   if(!url){setCoverColor(fallback);return;}
   const img=new Image();img.crossOrigin='anonymous';
   img.onload=()=>{try{const canvas=document.createElement('canvas');canvas.width=12;canvas.height=12;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,12,12);const data=ctx.getImageData(0,0,12,12).data;let rr=0,gg=0,bb=0,n=0;for(let i=0;i<data.length;i+=4){if(data[i+3]<180)continue;const max=Math.max(data[i],data[i+1],data[i+2]),min=Math.min(data[i],data[i+1],data[i+2]);if(max-min<18&&max<75)continue;rr+=data[i];gg+=data[i+1];bb+=data[i+2];n++;}if(n&&active){const r=Math.round(rr/n),g=Math.round(gg/n),b=Math.round(bb/n);const lift=0.16;setCoverColor('rgb('+Math.round(r+(255-r)*lift)+','+Math.round(g+(255-g)*lift)+','+Math.round(b+(255-b)*lift)+')');}}catch(error){if(active)setCoverColor(fallback);}};
   img.onerror=()=>{if(active)setCoverColor(fallback);};img.src=url;
   return ()=>{active=false;};
- },[book.cover_url,book.isbn,book.genre,fallback]);
+ },[book.cover_url,book.isbn,book.genre,book.spine_color,fallback]);
  const title=(book.title||'Sans titre').trim();
  const shortTitle=title.length>24?title.slice(0,23).trimEnd()+'…':title;
  return <button type="button" className="shelf-spine" style={{height:height+'px',width:width+'px',background:coverColor}} onClick={()=>onOpen(book)} title={title+' · '+(book.genre||'Genre non renseigné')+' · '+(book.pages||'?')+' pages'}><span>{shortTitle}</span></button>;
