@@ -570,3 +570,26 @@ html,body,#root,.app-shell{overscroll-behavior-x:none}
 .achievement-modal p{margin:0 auto 17px;max-width:250px;color:#667085;font-size:13px;line-height:1.5}
 .achievement-earned-label{display:inline-block;padding:7px 12px;border-radius:30px;background:#e6f7ee;color:#23865b;font-size:11px;font-weight:800}
 @media(max-width:360px){.achievement-badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* BookApp 1.14.0 — en-têtes de Mon année en verre dépoli */
+.year-timeline .year-month .month-cover-backdrop .cover{
+  filter:blur(3px) saturate(1.18)!important;
+  opacity:.95!important;
+}
+.year-timeline .year-month .month-cover-overlay{
+  background:linear-gradient(105deg,rgba(255,255,255,.48),rgba(255,255,255,.25) 70%,rgba(255,255,255,.18))!important;
+  -webkit-backdrop-filter:blur(7px) saturate(1.2);
+  backdrop-filter:blur(7px) saturate(1.2);
+  border-bottom:1px solid rgba(255,255,255,.38);
+}
+.year-timeline .year-month>summary>strong,
+.year-timeline .year-month>summary>span,
+.year-timeline .year-month>summary:after{
+  color:#202638!important;
+  -webkit-text-fill-color:#202638!important;
+  text-shadow:0 1px 3px rgba(255,255,255,.7)!important;
+}
+.year-timeline .year-month>summary:after{
+  font-weight:700;
+}
