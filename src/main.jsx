@@ -1038,7 +1038,7 @@ function App() {
     {cm:300,name:'Le cheval',emoji:'🐎'},{cm:500,name:'La girafe',emoji:'🦒'},
     {cm:800,name:'L’éléphant',emoji:'🐘'},{cm:1000,name:'Le grand arbre',emoji:'🌳'}
   ];
-  const readingMilestones = [1,5,...Array.from({length:18},(_,i)=>(i+3)*5)];
+  const readingMilestones = [1,5,10,...Array.from({length:18},(_,i)=>(i+3)*5)];
   const achievementSections = [
     {title:'Odyssée de la lecture',icon:'📚',description:'Tes livres terminés cette année',value:yearBooks.length,goal:100,medals:readingMilestones.map((n,i)=>({name:n===1?'Premier chapitre':n+' livres lus',description:'Terminer '+n+' livre'+(n>1?'s':'' )+' en '+currentYear,emoji:i===0?'📖':i===1?'⭐':i===2?'🌟':'🏅',unlocked:yearBooks.length>=n,progress:Math.min(100,yearBooks.length/n*100)}))},
     {title:'Badges d’objectifs',icon:'📏',description:'La hauteur cumulée de ta pile cette année',value:totalPileHeight,goal:1000,medals:pileMilestones.map(m=>({name:m.name,description:'Atteindre '+m.cm+' cm de livres empilés en '+currentYear,emoji:m.emoji,unlocked:totalPileHeight>=m.cm,progress:Math.min(100,totalPileHeight/m.cm*100)}))},
