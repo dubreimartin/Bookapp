@@ -630,3 +630,13 @@ html,body,#root,.app-shell{overscroll-behavior-x:none}
   -webkit-text-fill-color:#fff!important;
   text-shadow:0 1px 5px rgba(0,0,0,.42)!important;
 }
+
+
+/* BookApp 1.18.0 — accès permanent à Mon compte depuis l'en-tête */
+.welcome-actions{display:flex;align-items:center;gap:10px;flex:none}
+.account-shortcut{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;padding:3px 5px;border:0;border-radius:10px;background:transparent;color:var(--muted)}
+.account-shortcut-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--ink);font-size:22px;line-height:1}
+.account-shortcut small{font-size:9px;font-weight:650;white-space:nowrap}
+.account-shortcut.active .account-shortcut-icon{background:var(--blue);border-color:var(--blue);color:#fff}
+.account-shortcut:active{transform:scale(.96)}
+@media(max-width:430px){.welcome{align-items:flex-start}.welcome-actions{gap:5px}.account-shortcut{min-width:46px;padding:2px}.account-shortcut-icon{width:29px;height:29px}.account-shortcut small{font-size:8px}.add-top{padding:9px 10px}}
