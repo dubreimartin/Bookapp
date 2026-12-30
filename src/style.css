@@ -480,3 +480,48 @@ html,body,#root,.app-shell{overscroll-behavior-x:none}
 /* Ajustements de largeur et de geste dans l’éditeur */
 .book-form .genre-choice-field{grid-column:1/-1!important;width:100%!important}
 .book-modal,.book-modal *{touch-action:pan-y!important}
+
+
+/* BookApp 1.10.0 — saisie sans zoom iOS et succès à débloquer */
+.book-form input,.book-form select,.book-form textarea{
+  font-size:16px!important;
+  line-height:1.25!important;
+}
+.book-form input[type="date"],.book-form input[type="color"]{font-size:16px!important}
+.pile-animal{display:grid;place-items:center;width:68px;height:153px;font-size:clamp(42px,12vw,66px);line-height:1}
+.pile-person-wrap{min-width:0}
+.achievements-page{display:flex;flex-direction:column;gap:15px;padding-bottom:8px}
+.achievement-overview{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px;border-radius:16px;background:linear-gradient(135deg,#1020bb,#5d7fe0);color:#fff;box-shadow:0 8px 24px #1020bb22}
+.achievement-kicker{display:block;font-size:9px;font-weight:800;letter-spacing:.13em;color:#e3e9ff}
+.achievement-overview strong{display:block;margin-top:7px;font-size:43px;line-height:1;letter-spacing:-.06em}
+.achievement-overview strong small{font-size:19px;color:#dbe4ff;letter-spacing:0}
+.achievement-overview p{margin:5px 0 0;font-size:11px;color:#e3e9ff}
+.achievement-ring{--achievement-progress:0%;width:82px;height:82px;flex:none;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#fff var(--achievement-progress),#ffffff38 0);position:relative}
+.achievement-ring:before{content:'';position:absolute;inset:7px;border-radius:50%;background:#3456c8}
+.achievement-ring span{position:relative;font-size:15px;font-weight:850}
+.achievement-list{display:flex;flex-direction:column;gap:10px}
+.achievement-category{padding:14px 15px;border:1px solid #dfe3f7;border-radius:13px;background:#eef0ff;box-shadow:0 3px 9px #20242b0d}
+.achievement-category summary{list-style:none;cursor:pointer}
+.achievement-category summary::-webkit-details-marker{display:none}
+.achievement-category-top{display:flex;align-items:center;gap:10px}
+.achievement-category-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:50%;background:#4269c5;color:#fff;font-size:20px;font-weight:800}
+.achievement-category-title{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.achievement-category-title strong{font-size:15px;line-height:1.2}
+.achievement-category-title small{font-size:10px;color:#68718b}
+.achievement-chevron{display:grid;place-items:center;width:33px;height:33px;flex:none;border-radius:50%;background:#4269c5;color:#fff;font-size:19px;transition:transform .18s ease}
+.achievement-category[open] .achievement-chevron{transform:rotate(180deg)}
+.achievement-progress{height:8px;margin:12px 42px 3px 48px;overflow:hidden;border-radius:20px;background:#b9bfd7}
+.achievement-progress i{display:block;height:100%;border-radius:20px;background:#4269c5}
+.achievement-percent{display:block;margin-left:48px;text-align:right;font-size:10px;color:#66708c;font-weight:700}
+.achievement-medals{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #d8ddf1}
+.achievement-medal{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px;border-radius:9px;background:#fff}
+.medal-symbol{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:#eef0f7;color:#9aa1b3;font-size:17px}
+.achievement-medal.unlocked .medal-symbol{background:#fff0c7;color:#d39a1e}
+.achievement-medal>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.achievement-medal strong{font-size:11px}
+.achievement-medal small{font-size:9px;line-height:1.35;color:#72798a}
+.medal-status{font-size:8px;font-weight:750;color:#8a91a1;white-space:nowrap}
+.achievement-medal.unlocked .medal-status{color:#2c9b68}
+.medal-progress{height:4px;margin-top:4px;overflow:hidden;border-radius:5px;background:#e6e8f0}
+.medal-progress i{display:block;height:100%;background:#6281d7;border-radius:5px}
+@media(max-width:390px){.achievement-category{padding:12px}.achievement-category-title strong{font-size:14px}.achievement-medal{grid-template-columns:30px minmax(0,1fr);gap:7px}.medal-status{grid-column:2}.pile-animal{width:55px}}
