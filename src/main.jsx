@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
-const APP_VERSION = '1.8.1';
+const APP_VERSION = '1.9.0';
 const DB_NAME = 'lectures-carnet';
 const STORE = 'books';
 
@@ -708,22 +708,38 @@ function ShelfSpine({book,height,width,onOpen}){
  return <button type="button" className="shelf-spine" style={{height:height+'px',width:width+'px',background:coverColor}} onClick={()=>onOpen(book)} title={title+' · '+(book.genre||'Genre non renseigné')+' · '+(book.pages||'?')+' pages'}><span>{shortTitle}</span></button>;
 }
 
+function contrastText(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return '#20242b';
+  const rgb=hex.slice(1).match(/.{2}/g).map(v=>parseInt(v,16));
+  const luminance=rgb.map(v=>{const c=v/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  return luminance>.179?'#20242b':'#ffffff';
+}
+function readableAccent(hex) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return '#1020bb';
+  let rgb=hex.slice(1).match(/.{2}/g).map(v=>parseInt(v,16));
+  const lum=values=>values.map(v=>{const c=v/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+  while(lum(rgb)>.179) rgb=rgb.map(v=>Math.round(v*.88));
+  return '#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
+}
 function BookRow({ book, onOpen }) {
   const genre = (book.genre || 'Non défini').trim();
   const {color:bg, icon} = genreVisual(genre);
+  const accent=book.spine_color||'';
+  const textAccent=readableAccent(accent);
+  const tagText=contrastText(accent);
   return <article className={`book-row ${missingBookInfo(book) ? "book-incomplete" : ""}`} onClick={()=>onOpen(book)}>
     <BookCover book={book}/>
-    <div className="book-info"><h2>{book.title}</h2><p>{book.author || "Auteur à renseigner"}</p>
+    <div className="book-info" style={accent?{'--book-accent':textAccent}:undefined}><h2>{book.title}</h2><p>{book.author || "Auteur à renseigner"}</p>
       {missingBookInfo(book) && <div className="book-tags"><span className="missing-flag">À compléter</span></div>}
       {book.series && <p className="series-meta">{book.series}{book.volume ? " · Tome "+book.volume : ""}</p>}
-      <div className="book-meta"><span className="genre-tag" style={{background:book.spine_color||bg,color:book.spine_color?'#fff':'#20242b',textShadow:book.spine_color?'0 1px 2px #0008':'none'}}><i>{icon}</i>{genre}</span><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span>{book.status==='lu'?<span className="read-check" aria-label="Lu" title="Lu">✓</span>:<span className="book-status">{book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':'À lire'}</span>}</div>
+      <div className="book-meta"><span className="genre-tag" style={{background:accent||bg,color:accent?tagText:'#20242b',textShadow:'none'}}><i>{icon}</i>{genre}</span><span>{book.pages ? book.pages+' p.' : 'Pages —'}</span>{book.status==='lu'?<span className="read-check" aria-label="Lu" title="Lu">✓ <b>Lu</b></span>:<span className="book-status">{book.status==='en_cours'?'En cours':book.status==='abandonne'?'Abandonné':'À lire'}</span>}</div>
     </div><div className="book-side">{book.rating ? <span className="rating">★ {book.rating}/5</span> : <span className="chevron">›</span>}</div>
   </article>;
 }
 
 function App() {
   const [books, setBooks] = useState([]);
-  const [tab, setTab] = useState('bibliotheque');
+  const [tab, setTab] = useState('annee');
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('tous');
@@ -1025,13 +1041,13 @@ function App() {
 
   return <div className="app-shell">
     <main className="main-content">
-      <section className="welcome"><div><p className="eyebrow">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(new Date()).toUpperCase()} <span className="date-version">· v{APP_VERSION}</span></p><h1>{tab==='bibliotheque'?'Ma bibliothèque':tab==='annee'?'Mon année':tab==='etagere'?'Mon étagère':tab==='statistiques'?'Mes statistiques':'Mon espace'}</h1><p className="muted">{tab==='bibliotheque'?'Tous tes livres, au même endroit.':tab==='annee'?'Retrouve tes lectures mois après mois.':tab==='etagere'?'Tous les livres terminés, rangés sur ton étagère.':tab==='statistiques'?'Deux années de lecture en perspective.':'Tes préférences et tes sauvegardes.'}</p></div>{tab==='bibliotheque' && <button className="primary add-top" onClick={openAdd}><span>＋</span> Ajouter</button>}</section>
+      <section className="welcome"><div><p className="eyebrow">{new Intl.DateTimeFormat('fr-FR',{month:'long',year:'numeric'}).format(new Date()).toUpperCase()} <span className="date-version">· v{APP_VERSION}</span></p><h1>{tab==='bibliotheque'?'Ma bibliothèque':tab==='annee'?`Mon année ${new Date().getFullYear()}`:tab==='etagere'?'Mon étagère':tab==='statistiques'?'Mes statistiques':'Mon espace'}</h1><p className="muted">{tab==='bibliotheque'?'Tous tes livres, au même endroit.':tab==='annee'?'Retrouve tes lectures mois après mois.':tab==='etagere'?'Tous les livres terminés, rangés sur ton étagère.':tab==='statistiques'?'Deux années de lecture en perspective.':'Tes préférences et tes sauvegardes.'}</p></div>{tab==='bibliotheque' && <button className="primary add-top" onClick={openAdd}><span>＋</span> Ajouter</button>}</section>
       {notice && <div className="notice" role="status">{notice}<button onClick={()=>setNotice('')}>×</button></div>}
       {loading ? <div className="empty-state">Ouverture de BookApp…</div> : tab==='bibliotheque' ? <>
         <div className="toolbar"><div className="view-switch" role="group" aria-label="Affichage de la bibliothèque"><button className={viewMode==='list'?'selected':''} onClick={()=>setViewMode('list')} aria-label="Vue en liste">☷</button><button className={viewMode==='grid'?'selected':''} onClick={()=>setViewMode('grid')} aria-label="Vue en mosaïque">▦</button></div><div className="searchbox"><span>⌕</span><input aria-label="Rechercher" placeholder="Titre, auteur…" value={search} onChange={e=>setSearch(e.target.value)}/></div><select aria-label="Filtrer les livres" value={filter} onChange={e=>setFilter(e.target.value)}><option value="tous">Tous</option><option value="lu">Lus</option><option value="en_cours">En cours</option><option value="abandonne">Abandonnés</option><option value="a_lire">À lire</option></select><select aria-label="Trier les livres" value={sortMode} onChange={e=>setSortMode(e.target.value)}><option value="incomplete">Incomplètes d'abord</option><option value="complete">Complètes d'abord</option><option value="title">Titre A–Z</option><option value="author">Auteur A–Z</option><option value="month">Mois de lecture</option></select></div>
         {filtered.length ? (sortMode==='month'&&viewMode==='list'?<div className="reading-groups">{readingGroups.map(group=><details className="reading-group month-card" key={group.key}><summary><div className="month-cover-backdrop"><BookCover book={group.items[0]}/></div><div className="month-cover-overlay"/><strong>{group.label}</strong><span>{group.items.length} livre{group.items.length>1?'s':''}</span></summary><div className="book-list">{group.items.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div></details>)}</div>:<div className="series-groups">{seriesGroups.map(group=>group.items.length>1?<details className="series-group" key={group.key} open><summary><span className="series-group-title">{group.label}</span><span>{group.items.length} tomes</span></summary><div className={viewMode==='grid'?'cover-mosaic':'book-list'}>{group.items.map(renderBookItem)}</div></details>:renderBookItem(group.items[0]))}</div>) : <div className="empty-state"><div className="empty-icon">▤</div><h2>{search?'Aucun résultat':'Ta bibliothèque commence ici.'}</h2><p className="muted">{search?'Essaie avec un autre titre ou auteur.':'Ajoute ton premier livre pour commencer à suivre tes lectures.'}</p>{!search && <button className="primary" onClick={openAdd}>Ajouter un livre</button>}</div>}
       </> : tab==='annee' ? <section className="year-timeline">
-        {monthlyReads.length ? monthlyReads.map(group=><details className="reading-group year-month month-card" key={group.key}><summary><div className="month-cover-backdrop"><BookCover book={group.items[0]}/></div><div className="month-cover-overlay"/><strong>{group.label}</strong><span>{group.items.length} livre{group.items.length>1?'s':''}</span></summary><div className="book-list">{group.items.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div></details>) : <div className="empty-state"><h2>Pas encore de lecture terminée</h2><p>Les livres apparaîtront ici dès qu’une date de fin sera renseignée.</p></div>}
+        {monthlyReads.filter(group=>Number(group.key.slice(0,4))===new Date().getFullYear()).length ? monthlyReads.filter(group=>Number(group.key.slice(0,4))===new Date().getFullYear()).map(group=><details className="reading-group year-month month-card" key={group.key}><summary><div className="month-cover-backdrop"><BookCover book={group.items[0]}/></div><div className="month-cover-overlay"/><strong>{group.label}</strong><span>{group.items.length} livre{group.items.length>1?'s':''}</span></summary><div className="book-list">{group.items.map(book=><BookRow key={book.id} book={book} onOpen={openEdit}/>)}</div></details>) : <div className="empty-state"><h2>Pas encore de lecture terminée</h2><p>Les livres apparaîtront ici dès qu’une date de fin sera renseignée.</p></div>}
       </section> : tab==='etagere' ? <section className="shelf-gallery">{shelfStats.map(item=>renderShelf(item.year,item.books))}</section> : tab==='statistiques' ? <section className="dashboard">
         <div className="stats-hero"><span className="stats-kicker">TON ANNÉE EN LECTURES</span><div className="stats-hero-number">{finished.length}<small> livres terminés</small></div><p>{finished.reduce((sum,book)=>sum+Number(book.pages||0),0).toLocaleString('fr-FR')} pages tournées au fil des histoires.</p></div><div className="year-comparison">{yearStats.map(stat=><div className="year-card" key={stat.year}><span>{stat.year}</span><strong>{stat.list.length}</strong><small>livres terminés</small><strong>{stat.pages.toLocaleString('fr-FR')}</strong><small>pages lues</small></div>)}</div><div className="panel pile-comparison-panel"><div className="panel-heading"><h2>Jusqu’où vont tes lectures ?</h2><span>Épaisseur estimée · 0,06 mm/page</span></div><div className="pile-comparison">{yearStats.map(stat=><div className="pile-year" key={stat.year}><strong>{stat.year}</strong><div className="pile-visuals"><div className="pile-person-wrap"><svg className="person-silhouette-real" viewBox="0 0 74 190" role="img" aria-label="Silhouette féminine de 1,70 m"><path d="M29 5c-1-4 3-5 8-5 9 0 14 7 14 16 0 8-4 13-9 16l2 7c7 3 12 7 15 15l7 37-9 2-9-29-2 37 8 71-12 1-9-62-8 62-12-1 6-72-2-36-9 28-10-3 10-42c2-9 8-14 17-17l2-8c-5-4-7-10-7-17 0-8 3-14 9-18z" fill="#596273"/><path d="M27 8c-1-6 4-9 10-9 10 0 16 8 16 18 0 8-4 13-9 16-2-4-5-6-10-7-6-2-8-7-7-18z" fill="#303744"/></svg><small>1,70 m</small></div><div className="pile-stack-wrap"><div className="pile-stack" style={{height:Math.min(190,Math.max(3,stat.heightCm*0.9))+'px'}}>{stat.list.map(book=><i key={book.id} title={book.title} style={{height:Math.max(2,Math.min(12,Number(book.pages||180)*0.012))+'px',background:book.spine_color||genreVisual(book.genre).color}}/>)}</div><small>{stat.heightCm.toLocaleString('fr-FR',{maximumFractionDigits:1})} cm</small></div></div><p>{stat.heightCm>=170?'Ta pile dépasse ta taille !':('Ta pile représente '+(stat.heightCm/170*100).toLocaleString('fr-FR',{maximumFractionDigits:0})+' % de ta taille.')}</p></div>)}</div><p className="chart-footnote">Comparaison à l’échelle : 1,70 m pour ta taille. Hauteur estimée à partir du nombre de pages.</p></div>
         {readingDelta>0?<div className="reading-cheer"><span>✦</span><div><strong>Quelle belle progression !</strong><p>Tu as terminé {readingDelta} livre{readingDelta>1?'s':''} de plus en 2026 qu’en 2025. Continue sur cette lancée !</p></div></div>:readingDelta===0?<div className="reading-cheer"><span>✦</span><div><strong>Une belle régularité !</strong><p>Tu as terminé autant de livres en 2026 qu’en 2025.</p></div></div>:<div className="reading-cheer"><span>↗</span><div><strong>Chaque lecture compte.</strong><p>Le plaisir de lire ne se mesure pas qu’au nombre de livres. À ton rythme !</p></div></div>}
